@@ -6,6 +6,8 @@ export interface Question {
   stem: string;
   options: Record<string, string>;
   sample: boolean;
+  /** The answer key for this question was drafted and has not been reviewed by a person yet. */
+  draft: boolean;
 }
 
 export interface SectionView {
@@ -23,6 +25,7 @@ export interface SectionView {
   remaining_ms: number | null;
   shortened_from: number | null;
   uses_sample_items: boolean;
+  has_unreviewed: boolean;
   notice: string | null;
   submitted_by?: "student" | "timer" | "abandoned" | null;
 }
@@ -38,6 +41,17 @@ export interface AttemptState {
 export interface Pattern {
   id: string;
   name: string;
+  /** verbal | quant | logical | di | sample */
+  area: string;
+  /** false for an area with no questions at all yet: shown, always locked. */
+  built: boolean;
+  locked: boolean;
+  locked_reason: string | null;
+  /** Reviewed questions ready, and how many a full section needs. */
+  ready: number;
+  needed: number;
+  /** Some of its answer keys are drafts a person has not reviewed yet. */
+  draft_keys: boolean;
   source_note: string;
   navigation: string;
   sections: {
@@ -70,6 +84,7 @@ export interface ReviewQuestion {
   correct: boolean | null;
   time_spent_ms: number | null;
   sample: boolean;
+  draft: boolean;
 }
 
 export interface SectionAnalysis {

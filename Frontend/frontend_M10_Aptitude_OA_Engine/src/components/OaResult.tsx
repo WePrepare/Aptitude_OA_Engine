@@ -72,6 +72,7 @@ export function OaResult() {
                     <p className="text-ink">
                       <strong>{q.index + 1}.</strong> {q.stem}
                       {q.sample && <span className="ml-2 rounded border border-line px-1 text-xs text-ink-soft">sample</span>}
+                      {q.draft && <span className="ml-2 rounded border border-line px-1 text-xs text-ink-soft">answer key not reviewed yet</span>}
                     </p>
                     <ul className="mt-2 space-y-1 text-sm">
                       {Object.entries(q.options).map(([letter, text]) => {

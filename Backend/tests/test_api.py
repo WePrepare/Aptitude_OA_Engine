@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend_M10_Aptitude_OA_Engine import bank, config
 from backend_M10_Aptitude_OA_Engine.app import app
+from backend_M10_Aptitude_OA_Engine.patterns import PATTERNS
 from backend_M10_Aptitude_OA_Engine.router import get_now
 
 REAL_DATA = Path(__file__).resolve().parents[2] / "data" / "verbal"
@@ -44,6 +45,7 @@ def data(tmp_path, monkeypatch):
     shutil.copy(REAL_DATA / "sample_items.json", tmp_path / "sample_items.json")
     monkeypatch.setattr(config, "DATA", tmp_path)
     monkeypatch.setattr(config, "ALLOW_SAMPLE", True)
+    monkeypatch.setattr(config, "UNLOCK_AT", None)
     return tmp_path
 
 
@@ -53,8 +55,8 @@ def client():
         yield c
 
 
-def begin(client, cid=RIYA):
-    r = client.post("/v1/oa/attempts", json={"candidate_id": cid, "pattern_id": "verbal_practice"}, headers=student(cid))
+def begin(client, cid=RIYA, pattern="sample_try"):
+    r = client.post("/v1/oa/attempts", json={"candidate_id": cid, "pattern_id": pattern}, headers=student(cid))
     assert r.status_code == 201, r.text
     return r.json()["attempt_id"]
 
@@ -94,17 +96,30 @@ def wrong(q):
 
 
 # ---- patterns, and who may ask ---------------------------------------------------------------------------------------
-def test_the_pattern_is_listed_with_its_marking_and_no_invented_cutoff(client, data):
-    got = client.get("/v1/oa/patterns", headers=student(RIYA)).json()
-    p = next(x for x in got if x["id"] == "verbal_practice")
-    s = p["sections"][0]
+def test_the_aptitude_page_lists_every_area_and_what_is_locked_and_why(client, data):
+    got = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
+    # Areas with data first, then the ones with none yet, then the sample try-out.
+    assert list(got) == ["verbal_practice", "logical_practice", "quant", "di", "sample_try"]
+    for area in ("verbal_practice", "logical_practice"):                         # no data in this test folder: locked
+        assert got[area]["locked"] is True and got[area]["ready"] == 0 and got[area]["needed"] == 10
+        assert "0 of 10 ready" in got[area]["locked_reason"]
+    for area in ("quant", "di"):
+        assert got[area]["locked"] is True and got[area]["built"] is False and got[area]["sections"] == []
+        assert "Not built yet" in got[area]["locked_reason"]
+    sample = got["sample_try"]
+    assert sample["locked"] is False and "not from the real question bank" in sample["source_note"]
+
+
+def test_the_marking_is_stated_and_no_cutoff_is_invented(client, data):
+    got = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
+    s = got["verbal_practice"]["sections"][0]
     assert (s["question_count"], s["duration_s"], s["marks_correct"], s["marks_wrong"]) == (10, 600, 1, 0)
-    assert s["cutoff_pct"] is None and s["cutoff_source"] is None and "not a company" in p["source_note"]
+    assert s["cutoff_pct"] is None and s["cutoff_source"] is None and "not a company" in got["verbal_practice"]["source_note"]
 
 
 @pytest.mark.gate
 def test_only_the_student_can_start_an_attempt_and_only_they_can_read_it(client, data, clock):
-    other = {"candidate_id": RIYA, "pattern_id": "verbal_practice"}
+    other = {"candidate_id": RIYA, "pattern_id": "sample_try"}
     assert client.post("/v1/oa/attempts", json=other, headers=student(ASHA)).status_code == 403
     assert client.post("/v1/oa/attempts", json=other).status_code in (401, 403)
     aid = begin(client)
@@ -267,7 +282,7 @@ def test_a_finished_section_cannot_be_started_again(client, data, clock):
 def test_recent_attempts_are_listed_for_the_student(client, data, clock):
     begin(client, "history-hana")
     got = client.get("/v1/oa/candidates/history-hana/attempts", headers=student("history-hana")).json()
-    assert got and got[0]["pattern"] == "Verbal practice"
+    assert got and got[0]["pattern"] == "Try it with sample questions"
     assert client.get("/v1/oa/candidates/history-hana/attempts", headers=student(ASHA)).status_code == 403
 
 
@@ -279,37 +294,94 @@ def real_item(i, key="B"):
             "servable": True}
 
 
-@pytest.mark.gate
-def test_with_samples_off_and_nothing_verified_a_section_will_not_start(client, data, monkeypatch):
-    monkeypatch.setattr(config, "ALLOW_SAMPLE", False)
-    aid = begin(client)
-    r = client.post(f"/v1/oa/attempts/{aid}/sections/0/start", headers=student(RIYA))
-    assert r.status_code == 409 and "no verified questions" in r.json()["detail"]
+def write_bank(data, n, *, drafts=0):
+    items = [real_item(i) for i in range(1, n + 1)]
+    for i in range(n + 1, n + drafts + 1):
+        d = real_item(i)
+        d["key"]["status"] = "unverified"
+        items.append(d)
+    (data / "items.json").write_text(json.dumps(items), encoding="utf-8")
+
+
+def try_start(client, pattern="verbal_practice", cid=RIYA):
+    return client.post("/v1/oa/attempts", json={"candidate_id": cid, "pattern_id": pattern}, headers=student(cid))
 
 
 @pytest.mark.gate
-def test_an_unverified_draft_is_never_served_even_if_the_file_says_servable(client, data, monkeypatch):
-    monkeypatch.setattr(config, "ALLOW_SAMPLE", False)
-    draft = real_item(1)
-    draft["key"]["status"] = "unverified"
-    (data / "items.json").write_text(json.dumps([draft]), encoding="utf-8")
-    assert bank.pool() == {}
+def test_verbal_is_locked_with_nothing_reviewed_and_cannot_be_started_even_with_samples_on(client, data):
+    r = try_start(client)
+    assert r.status_code == 423 and "0 of 10 ready" in r.json()["detail"]
+    assert bank.pool_for(PATTERNS["verbal_practice"]) == {}
 
 
-def test_ec_10_9_with_fewer_verified_questions_than_planned_the_section_is_shortened_and_says_so(client, data, monkeypatch):
+@pytest.mark.gate
+def test_unbuilt_areas_cannot_be_started_at_all(client, data):
+    for area in ("quant", "logical", "di"):
+        assert try_start(client, area).status_code == 404                            # there is no pattern to start
+
+
+@pytest.mark.gate
+def test_drafts_never_unlock_verbal_however_many_there_are(client, data):
+    write_bank(data, 0, drafts=40)
+    r = try_start(client)
+    assert r.status_code == 423 and "0 of 10 ready" in r.json()["detail"]
+
+
+def test_nine_reviewed_questions_still_lock_it_and_the_tenth_unlocks_it_by_itself(client, data):
+    write_bank(data, 9)
+    r = try_start(client)
+    assert r.status_code == 423 and "9 of 10 ready" in r.json()["detail"]
+    write_bank(data, 10)
+    assert try_start(client).status_code == 201
+    listing = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
+    assert listing["verbal_practice"]["locked"] is False and listing["verbal_practice"]["ready"] == 10
+
+
+def test_an_unlocked_verbal_section_serves_reviewed_questions_only_never_samples(client, data, clock):
+    write_bank(data, 10)
+    aid = begin(client, pattern="verbal_practice")
+    view = start(client, aid)
+    assert view["total"] == 10 and view["uses_sample_items"] is False and view["notice"] is None
+    assert view["next_question"]["sample"] is False and view["next_question"]["id"].startswith("real.")
+
+
+def test_the_sample_try_out_serves_samples_only_and_says_so(client, data, clock):
+    write_bank(data, 10)                                       # even with a full real bank, the try-out stays samples
+    view = start(client, begin(client))
+    assert view["uses_sample_items"] is True and view["next_question"]["id"].startswith("sample.")
+    assert "sample questions" in view["notice"]
+
+
+def test_the_sample_try_out_can_be_switched_off(client, data, monkeypatch):
     monkeypatch.setattr(config, "ALLOW_SAMPLE", False)
-    (data / "items.json").write_text(json.dumps([real_item(i) for i in range(1, 4)]), encoding="utf-8")
-    aid = begin(client)
+    r = try_start(client, "sample_try")
+    assert r.status_code == 423 and "switched off" in r.json()["detail"]
+    got = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
+    assert got["sample_try"]["locked"] is True
+
+
+@pytest.mark.gate
+def test_an_unverified_draft_is_never_served_even_if_the_file_says_servable(client, data):
+    write_bank(data, 0, drafts=1)
+    assert bank.pool(allow_sample=False) == {}
+
+
+def test_ec_10_9_with_a_lower_bar_the_section_is_shortened_and_says_so(client, data, monkeypatch):
+    monkeypatch.setattr(config, "UNLOCK_AT", 3)                # a lower bar, to reach the shortened path
+    write_bank(data, 3)
+    aid = begin(client, pattern="verbal_practice")
     view = start(client, aid)
     assert view["total"] == 3 and view["shortened_from"] == 10 and view["uses_sample_items"] is False
     assert view["notice"] is None and view["next_question"]["sample"] is False
 
 
-def test_real_questions_come_before_samples_and_samples_only_fill_the_gap(client, data):
-    (data / "items.json").write_text(json.dumps([real_item(i) for i in range(1, 4)]), encoding="utf-8")
-    ids, short = bank.select(bank.pool(), __import__("backend_M10_Aptitude_OA_Engine.patterns", fromlist=["x"]).PATTERNS[
-        "verbal_practice"], "seed")
-    assert short is None and len(ids) == 10 and sum(1 for i in ids if i.startswith("real.")) == 3
+@pytest.mark.gate
+def test_a_key_pulled_after_unlock_that_drops_the_bank_below_the_bar_locks_it_again(client, data):
+    write_bank(data, 10)
+    aid = begin(client, pattern="verbal_practice")             # attempt created while unlocked
+    (data / "quarantine.json").write_text(json.dumps(["real.1"]), encoding="utf-8")
+    r = client.post(f"/v1/oa/attempts/{aid}/sections/0/start", headers=student(RIYA))
+    assert r.status_code == 423 and "9 of 10 ready" in r.json()["detail"]
 
 
 def test_the_order_is_fixed_for_an_attempt_and_differs_between_attempts(client, data, clock):
@@ -322,10 +394,9 @@ def test_the_order_is_fixed_for_an_attempt_and_differs_between_attempts(client, 
 
 @pytest.mark.gate
 def test_ec_10_8_a_quarantined_question_is_not_served_scored_or_shown_with_a_key(client, data, monkeypatch, clock):
-    monkeypatch.setattr(config, "ALLOW_SAMPLE", False)
-    items = [real_item(i) for i in range(1, 6)]
-    (data / "items.json").write_text(json.dumps(items), encoding="utf-8")
-    aid = begin(client)
+    monkeypatch.setattr(config, "UNLOCK_AT", 5)
+    write_bank(data, 5)
+    aid = begin(client, pattern="verbal_practice")
     play(client, aid, lambda q: "B", clock)                                       # all five answered, all right
     client.post(f"/v1/oa/attempts/{aid}/sections/0/submit", headers=student(RIYA))
     before = client.get(f"/v1/oa/attempts/{aid}/analysis", headers=student(RIYA)).json()["sections"][0]["score"]
@@ -341,7 +412,7 @@ def test_ec_10_8_a_quarantined_question_is_not_served_scored_or_shown_with_a_key
 
 def test_the_health_check_says_whether_sample_questions_are_on(client, data):
     h = client.get("/health").json()
-    assert h["module"] == "M10" and h["sample_questions"] is True and "verbal_practice" in h["patterns"]
+    assert h["module"] == "M10" and h["sample_questions"] is True and "verbal_practice" in h["patterns"] and "sample_try" in h["patterns"]
 
 
 def test_deps_lists_every_upstream_as_optional_with_a_sentence_a_student_can_act_on(client):

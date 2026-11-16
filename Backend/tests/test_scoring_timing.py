@@ -218,7 +218,13 @@ def test_a_short_section_says_how_many_verified_items_it_lacks():
     assert sv.shortfall(done, "Sentence correction", 5) == 4 and sv.shortfall(done, "Sentence correction", 1) == 0
 
 
-def test_the_committed_bank_serves_nothing_yet():
+def test_the_committed_bank_serves_only_trusted_tiers_and_never_a_low_confidence_draft():
     path = Path(__file__).resolve().parents[2] / "data" / "verbal" / "items.json"
     bank = json.loads(path.read_text(encoding="utf-8"))
-    assert len(bank) > 100 and sv.servable_items(bank) == [] and sv.scoring_keys(bank) == {}
+    served = sv.servable_items(bank)
+    assert len(bank) > 100 and 0 < len(served) < len(bank)
+    tiers = {sv.key_tier(i) for i in served}
+    assert tiers <= {"verified", "computed", "draft"}
+    assert not any(i["key"]["basis"] == "model_draft" and i["key"]["confidence"] == "low" for i in served)
+    assert all(i["key"] is not None for i in served)                       # an unkeyed item is never served
+    assert all(sv.key_tier(i) == "computed" for i in served if i["topic"] == "Syllogisms")   # code-worked, not guessed

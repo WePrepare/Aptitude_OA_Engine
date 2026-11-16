@@ -22,9 +22,9 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
-from . import db, runner
+from . import bank, db, runner
 from .access import enforce_access
-from .patterns import PATTERNS
+from .patterns import PATTERNS, UNBUILT
 from .tables import M10Attempt
 
 router = APIRouter(prefix="/v1/oa", tags=["oa"], dependencies=[Depends(enforce_access)])
@@ -70,11 +70,25 @@ def _call(fn, *args) -> Any:
 
 @router.get("/patterns")
 def patterns() -> list[dict]:
-    return [{"id": p.id, "name": p.name, "source_note": p.source_note, "navigation": p.navigation,
-             "sections": [{"name": s.name, "question_count": s.question_count, "duration_s": s.duration_s,
-                           "marks_correct": s.marks_correct, "marks_wrong": s.marks_wrong,
-                           "cutoff_pct": s.cutoff_pct, "cutoff_source": s.cutoff_source if s.cutoff_pct else None}
-                          for s in p.sections]} for p in PATTERNS.values()]
+    """Everything on the Aptitude page, in the order shown: the real areas, the ones not built yet (always locked), then
+    the sample try-out. A locked entry says why, so the page never looks broken."""
+    out: list[dict] = []
+    for p in PATTERNS.values():
+        lock = bank.lock_state(p)
+        out.append({"id": p.id, "name": p.name, "area": p.area, "built": True, "source_note": p.source_note,
+                    "navigation": p.navigation, "locked": lock["locked"], "locked_reason": lock["reason"],
+                    "ready": lock["ready"], "needed": lock["needed"], "draft_keys": lock["draft_keys"],
+                    "sections": [{"name": s.name, "question_count": s.question_count, "duration_s": s.duration_s,
+                                  "marks_correct": s.marks_correct, "marks_wrong": s.marks_wrong,
+                                  "cutoff_pct": s.cutoff_pct,
+                                  "cutoff_source": s.cutoff_source if s.cutoff_pct else None}
+                                 for s in p.sections]})
+    unbuilt = [{"id": a.id, "name": a.name, "area": a.id, "built": False, "source_note": a.blurb,
+                "navigation": "one_way", "locked": True,
+                "locked_reason": "Not built yet: there are no questions for this area.",
+                "ready": 0, "needed": 0, "draft_keys": False, "sections": []} for a in UNBUILT]
+    real = [p for p in out if p["area"] != "sample"]
+    return real + unbuilt + [p for p in out if p["area"] == "sample"]
 
 
 @router.get("/candidates/{candidate_id}/attempts")

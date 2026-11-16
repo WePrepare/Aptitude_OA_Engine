@@ -20,6 +20,9 @@ from . import timing as tm
 from .patterns import PATTERNS, Pattern
 from .tables import M10Attempt, M10Response, M10Section
 
+DRAFT_NOTICE = ("Some answers in this section come from answer keys that a person has not reviewed yet. If you think "
+                "one is wrong, trust your own reasoning and tell us. Results from this section are not added to your "
+                "skill profile.")
 SAMPLE_NOTICE = ("Some of these are sample questions for trying out the practice. They are not from the real question "
                  "bank and have not been reviewed, so they say nothing about how you will do in a real test.")
 
@@ -39,6 +42,9 @@ def _pattern(attempt: M10Attempt) -> Pattern:
 def create_attempt(db: Session, candidate_id: str, pattern_id: str) -> M10Attempt:
     if pattern_id not in PATTERNS:
         raise Refused(404, "No test pattern with that id.")
+    lock = bank.lock_state(PATTERNS[pattern_id])
+    if lock["locked"]:
+        raise Refused(423, lock["reason"])                       # a locked area cannot even be started
     attempt = M10Attempt(candidate_id=candidate_id, pattern_id=pattern_id)
     db.add(attempt)
     db.flush()
@@ -89,7 +95,7 @@ def _close_if_done(db: Session, attempt: M10Attempt) -> None:
 
 def _public(item: dict, index: int) -> dict[str, Any]:
     return {"index": index, "id": item["id"], "stem": item["stem"], "options": item["options"],
-            "sample": item["sample"]}
+            "sample": item["sample"], "draft": item.get("draft", False)}
 
 
 def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> dict[str, Any]:
@@ -100,7 +106,7 @@ def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> d
                            "marking": {"correct": spec.marks_correct, "wrong": spec.marks_wrong},
                            "navigation": pattern.navigation, "answered": 0, "next_question": None,
                            "ends_at": None, "remaining_ms": None, "shortened_from": sec.shortened_from,
-                           "uses_sample_items": False, "notice": None}
+                           "uses_sample_items": False, "has_unreviewed": False, "notice": None}
     if sec.status == "not_started":
         return out
     clock = _clock(sec, pattern)
@@ -109,7 +115,8 @@ def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> d
     out.update(answered=len(answered), ends_at=clock.ends_at.isoformat(), submitted_by=sec.submitted_by,
                remaining_ms=clock.remaining_ms(now) if sec.status == "running" else 0)
     out["uses_sample_items"] = any(items.get(i, {}).get("sample") for i in sec.item_ids)
-    out["notice"] = SAMPLE_NOTICE if out["uses_sample_items"] else None
+    out["has_unreviewed"] = any(items.get(i, {}).get("draft") for i in sec.item_ids)
+    out["notice"] = SAMPLE_NOTICE if out["uses_sample_items"] else (DRAFT_NOTICE if out["has_unreviewed"] else None)
     if sec.status == "running" and len(answered) < len(sec.item_ids):
         n = len(answered)
         item = items.get(sec.item_ids[n])
@@ -127,8 +134,10 @@ def start_section(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> 
     if idx > 0 and _section(db, attempt, idx - 1).status != "submitted":
         raise Refused(409, "Finish the earlier section first.")
     pattern = _pattern(attempt)
-    items = bank.pool()
-    ids, short = bank.select(items, pattern, f"{attempt.id}:{idx}")
+    lock = bank.lock_state(pattern)
+    if lock["locked"]:
+        raise Refused(423, lock["reason"])                       # a key was pulled after the attempt began
+    ids, short = bank.select(bank.pool_for(pattern), pattern, f"{attempt.id}:{idx}")
     if not ids:
         raise Refused(409, "There are no verified questions for this section yet, so it cannot start.")
     sec.status, sec.started_at, sec.item_ids, sec.shortened_from = "running", now, ids, short
@@ -213,7 +222,7 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
     secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
     if not any(s.status == "submitted" for s in secs):
         raise Refused(409, "The answers are shown once a section has ended.")
-    out_sections, sample_used = [], False
+    out_sections, sample_used, draft_used = [], False, False
     for sec in secs:
         if sec.status != "submitted" or not sec.item_ids:
             continue
@@ -226,16 +235,22 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                                      spec.marks_wrong, spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
         score = sc.score_section(scored_spec, responses, keys, banned)
         elig = sc.skill_graph_eligibility(score, responses)
+        has_draft = any(shown.get(i, {}).get("draft") for i in sec.item_ids)
+        has_sample = any(shown.get(i, {}).get("sample") for i in sec.item_ids)
+        reasons = list(elig.reasons) + (["some answer keys have not been reviewed yet"] if has_draft else []) + (
+            ["sample questions"] if has_sample else [])
         qs = []
         for n, i in enumerate(sec.item_ids):
             it, r = shown.get(i), given.get(i)
             sample_used = sample_used or bool(it and it["sample"])
+            draft_used = draft_used or bool(it and it.get("draft"))
             held = i in banned                                      # pulled for review: no key is shown, none counted
             qs.append({"index": n, "id": i, "stem": it["stem"] if it else None, "options": it["options"] if it else {},
                        "chosen": r.chosen if r else None, "answered": r is not None,
                        "correct_key": None if held or not it else it["key"], "under_review": held,
                        "correct": (None if held or not it or not r or r.chosen is None else r.chosen == it["key"]),
-                       "time_spent_ms": r.time_spent_ms if r else None, "sample": bool(it and it["sample"])})
+                       "time_spent_ms": r.time_spent_ms if r else None, "sample": bool(it and it["sample"]),
+                       "draft": bool(it and it.get("draft"))})
         out_sections.append({
             "section": sec.idx, "name": spec.name, "submitted_by": sec.submitted_by,
             "shortened_from": sec.shortened_from,
@@ -244,12 +259,13 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                       "recorded": score.recorded, "not_recorded_reason": score.not_recorded_reason,
                       "notes": list(score.notes), "cleared_cutoff": score.cleared_cutoff},
             "median_time_ms": sc.median_time_ms(responses), "questions": qs,
-            "skill_graph": {"written": False, "eligible": elig.skill_graph, "reasons": list(elig.reasons),
+            "skill_graph": {"written": False, "eligible": elig.skill_graph and not reasons, "reasons": reasons,
                             "note": "Results are not yet written to your skill profile."},
         })
     return {"attempt_id": str(attempt.id), "pattern": pattern.name, "status": attempt.status,
             "sections": out_sections, "uses_sample_items": sample_used,
-            "notice": SAMPLE_NOTICE if sample_used else None,
+            "has_unreviewed": draft_used,
+            "notice": SAMPLE_NOTICE if sample_used else (DRAFT_NOTICE if draft_used else None),
             "allow_sample": config.ALLOW_SAMPLE, "source_note": pattern.source_note}
 
 

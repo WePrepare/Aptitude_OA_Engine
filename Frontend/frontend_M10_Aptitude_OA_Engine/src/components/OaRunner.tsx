@@ -110,7 +110,10 @@ export function OaRunner() {
       {q ? (
         <Card>
           <fieldset>
-            <legend className="mb-4 text-lg text-ink">{q.stem}</legend>
+            <legend className="mb-4 text-lg text-ink">
+              {q.stem}
+              {q.draft && <span className="ml-2 rounded border border-line px-1 text-xs text-ink-soft">answer key not reviewed yet</span>}
+            </legend>
             <div className="space-y-2">
               {Object.entries(q.options).map(([letter, text]) => (
                 <label
