@@ -1,0 +1,644 @@
+{
+ "v3.I.1": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.2": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.3": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.4": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.5": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.6": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.7": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.8": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.9": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.10": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.11": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.12": {
+  "key": "B",
+  "confidence": "low",
+  "note": "\"there is\" with a compound subject is sometimes accepted; check against the source answer",
+  "basis": "model_draft"
+ },
+ "v3.I.13": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.14": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.I.15": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.1": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.2": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.3": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.4": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.5": {
+  "key": "A",
+  "confidence": "low",
+  "note": "\"but\" as a preposition takes \"him\"; \"was I\" is the formal predicate. Some keys prefer \"he\".",
+  "basis": "model_draft"
+ },
+ "v3.II.6": {
+  "key": "A",
+  "confidence": "low",
+  "note": "an infinitive with its own subject takes the objective \"him\"",
+  "basis": "model_draft"
+ },
+ "v3.II.7": {
+  "key": "D",
+  "confidence": "low",
+  "note": "the only option that avoids the singular \"anyone\" / plural \"them\" clash",
+  "basis": "model_draft"
+ },
+ "v3.II.8": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.9": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.10": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.11": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.12": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.13": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.II.14": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.1": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.3": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.4": {
+  "key": "D",
+  "confidence": "low",
+  "note": "the compound subject takes a plural verb; the item is weakly set",
+  "basis": "model_draft"
+ },
+ "v3.III.5": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.6": {
+  "key": "E",
+  "confidence": "medium",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.7": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.8": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.9": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.10": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.11": {
+  "key": "A",
+  "confidence": "low",
+  "note": "\"had been built\" (C) is also grammatical",
+  "basis": "model_draft"
+ },
+ "v3.III.12": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.13": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.14": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.III.15": {
+  "key": "D",
+  "confidence": "medium",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.1": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.2": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.3": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.4": {
+  "key": "E",
+  "confidence": "medium",
+  "note": "option C is also acceptable",
+  "basis": "model_draft"
+ },
+ "v3.IV.5": {
+  "key": "B",
+  "confidence": "medium",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.6": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.7": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.8": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.IV.9": {
+  "key": "D",
+  "confidence": "low",
+  "note": "options C and D are both active; D is the shorter",
+  "basis": "model_draft"
+ },
+ "v3.IV.10": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.V.1": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.V.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.V.3": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.V.4": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.V.5": {
+  "key": "C",
+  "confidence": "low",
+  "note": "the sentence is ambiguous about who won; the key assumes the sportsman",
+  "basis": "model_draft"
+ },
+ "v3.VI.1": {
+  "key": "C",
+  "confidence": "low",
+  "note": "no option fixes the parallelism completely",
+  "basis": "model_draft"
+ },
+ "v3.VI.2": {
+  "key": "B",
+  "confidence": "medium",
+  "note": "option E is also acceptable",
+  "basis": "model_draft"
+ },
+ "v3.VI.3": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.4": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.5": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.6": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.7": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.8": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.9": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v3.VI.10": {
+  "key": "B",
+  "confidence": "low",
+  "note": "\"data\" as singular or plural is not settled by the sentence",
+  "basis": "model_draft"
+ },
+ "v2.I.1": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.2": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.3": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.4": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.5": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.6": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.7": {
+  "key": "D",
+  "confidence": "medium",
+  "note": "\"a series of attacks were made\" in (b) is also debatable",
+  "basis": "model_draft"
+ },
+ "v2.I.8": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.9": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.I.10": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.II.1": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.II.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.II.3": {
+  "key": "C",
+  "confidence": "low",
+  "note": "\"if he wants to\" after \"One\" is accepted in American English; the key assumes \"one\"",
+  "basis": "model_draft"
+ },
+ "v2.III.1": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.3": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.4": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.5": {
+  "key": "E",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.6": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.7": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.8": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.9": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.III.10": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.IV.1": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.IV.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.IV.3": {
+  "key": "A",
+  "confidence": "low",
+  "note": "the dangling \"Looking at...\" is the likeliest intended error",
+  "basis": "model_draft"
+ },
+ "v2.VI.1": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v2.VI.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.1": {
+  "key": "B",
+  "confidence": "medium",
+  "note": "\"Appetising\" is also close",
+  "basis": "model_draft"
+ },
+ "v11.2": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.3": {
+  "key": "A",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.4": {
+  "key": "D",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.5": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.6": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.7": {
+  "key": "B",
+  "confidence": "low",
+  "note": "\"Emeritus\" is the usual answer; \"Relieved\" is the distractor",
+  "basis": "model_draft"
+ },
+ "v11.8": {
+  "key": "C",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.9": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ },
+ "v11.10": {
+  "key": "B",
+  "confidence": "high",
+  "note": "",
+  "basis": "model_draft"
+ }
+}

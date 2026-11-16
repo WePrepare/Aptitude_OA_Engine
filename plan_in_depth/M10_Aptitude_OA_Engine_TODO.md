@@ -1,0 +1,169 @@
+# M10 — TODO · Aptitude & Online-Assessment Engine
+
+> **Completion: 0%** — 0 of 19 functional requirements met. **No repository.** The spec is written and, for several modules, reviewed; nothing is built. The requirement count is the spec's own, so this is a measure of scope ahead rather than of progress behind.
+>
+> _Method: `(met + ½ × partial) ÷ total`, counted from the spec, 2026-08-28. One measure applied the same way to all nineteen modules so they compare; it counts requirements, not screens or gates._
+
+Task list for taking **M10 — Aptitude & Online-Assessment Engine** to 100% of [M10_Aptitude_OA_Engine.md](M10_Aptitude_OA_Engine.md).
+
+> **This is the branch that holds the plan.** The `todo` branch carries the
+> spec and this list and nothing else, so the module's own history stays
+> about its code. Sync it here when something lands.
+
+> **Read this first when starting a session on M10.** It is the running state of
+> the module: what is done, what is next, and what is deliberately deferred.
+> Update it as things land — a stale list is worse than no list, because the
+> next session trusts it.
+
+- **Repo:** `Aptitude_OA_Engine`
+
+Legend: ✅ done · 🟡 partly done · ⬜ not started
+
+---
+
+## 0. Ideas and scouting
+
+Things worth building that did not come from the spec — usually from reading
+somebody else's implementation. **New ideas go at the top of this section.**
+
+The rule we keep arriving at: borrow a **technique**, not a **component**. The
+platform's contracts — character offsets, per-fact provenance, permanent
+evidence — are more demanding than general-purpose tools assume, so integration
+usually costs more than reimplementing the one idea we actually wanted.
+
+_Nothing scouted for this module yet._
+
+---
+
+## 1. Where the module stands
+
+| | |
+|---|---|
+| Status | **Started, verbal content only** (2026-11-16). Built: a reader for the ASE verbal workbook (`verbal_import.py`), an exact syllogism checker whose keys are computed (`syllogism.py`), and a bank + review sheet (`verbal_bank.py`, `data/verbal/`). 35 tests pass, ruff clean. 134 of 135 parsed items have a DRAFT key; none is verified or servable until a person confirms it in `REVIEW_verbal_keys.xlsx`. **No engine, no sections runner, no timer, no quant/logical/DI content, no API, no frontend.** Verbal modules not yet imported: sentence completion, rewriting, ordering, reading comprehension, critical reasoning, idioms, phrasal verbs, punctuation, email (see `data/verbal/report.json`). |
+| Spec | Written, and the source of every row below. |
+| Scope | 19 functional requirements (13 of them P0), 8 acceptance metrics (4 release-blocking), 14 edge cases. |
+
+Everything below is ⬜ because nothing is built. That is the honest state and
+it is worth writing down rather than leaving three sections saying
+_To fill in._ — the point of this list is that the next session can start from
+it instead of re-reading a six-hundred-line spec.
+
+---
+
+## 2. Functional requirements
+
+Spec §4, verbatim. This is the authoritative list.
+
+| FR | | Priority |
+|---|---|---|
+| FR-10.1 | ⬜ Section-based tests with per-section timing, marking, and cutoffs | P0 |
+| FR-10.2 | ⬜ Server-authoritative timers; client clock advisory only | P0 |
+| FR-10.3 | ⬜ Configurable navigation: one-way, free, or mark-and-review | P0 |
+| FR-10.4 | ⬜ Sectional lock-in when the pattern requires it | P0 |
+| FR-10.5 | ⬜ Negative marking per pattern | P0 |
+| FR-10.6 | ⬜ Parameterised template generation with verified-unique answers | P0 |
+| FR-10.7 | ⬜ Every generated instance solved by an independent solver | P0 |
+| FR-10.8 | ⬜ CSP-based logical puzzle generation with uniqueness proof | P1 |
+| FR-10.9 | ⬜ Synthetic DI datasets → SVG charts + auto-derived questions | P1 |
+| FR-10.10 | ⬜ Coding section reusing M7 | P1 |
+| FR-10.11 | ⬜ Versant-style spoken English section | P2 |
+| FR-10.12 | ⬜ Autosave every answer; resume after disconnect | P0 |
+| FR-10.13 | ⬜ Time-allocation analysis with the skip counterfactual | P0 |
+| FR-10.14 | ⬜ Accuracy × speed quadrant per topic | P0 |
+| FR-10.15 | ⬜ Percentile vs cohort, or vs synthetic reference when n < 100, labelled | P1 |
+| FR-10.16 | ⬜ Company pattern library | P1 |
+| FR-10.17 | ⬜ Single-section practice mode | P0 |
+| FR-10.18 | ⬜ Write results to the Skill Graph as observations | P0 |
+| FR-10.19 | ⬜ Timer drift < 200 ms over 60 minutes | P0 |
+
+---
+
+## 3. Acceptance gates
+
+Spec §13. A **[GATE]** is release-blocking; the rest are tracked.
+
+| AC | | Target |
+|---|---|---|
+| AC-10.1 **[GATE]** | ⬜ Generated instances with verified-correct answers | 100% (200-instance verification per template) |
+| AC-10.2 **[GATE]** | ⬜ Timer drift over 60 min | < 200 ms |
+| AC-10.3 **[GATE]** | ⬜ Answers never lost on disconnect | 100% recovery |
+| AC-10.4 **[GATE]** | ⬜ DI sections completable via screen reader | verified manually |
+| AC-10.5 | ⬜ Manual answer-key audit mismatches | 0 in 200 |
+| AC-10.6 | ⬜ Section completion rate | ≥ 70% |
+| AC-10.7 | ⬜ Students who change time-allocation behaviour after 2 attempts | ≥ 40% (measured as reduced max-time-per-question) |
+| AC-10.8 | ⬜ Reported wrong-key rate | < 0.5% of served questions |
+
+---
+
+## 4. Edge cases
+
+Spec §12. Listed in full, because several are one afternoon each and are the
+difference between a demo and a product.
+
+| EC | | Expected behaviour |
+|---|---|---|
+| EC-10.1 | ⬜ Refresh mid-section | Resume with correct remaining time (server-derived) |
+| EC-10.2 | ⬜ Disconnect 4 minutes | Clock ran; flagged `network_affected`; excluded from Skill Graph |
+| EC-10.3 | ⬜ Laptop sleeps 20 min | Section auto-submitted server-side; on wake, shows the analysis |
+| EC-10.4 | ⬜ Two tabs open | Second tab is read-only with a warning; responses only accepted from the session that started it |
+| EC-10.5 | ⬜ Answers all in 3 minutes (random clicking) | Detected via response-time distribution; analysis says "this looks like random guessing"; not written to Skill Graph |
+| EC-10.6 | ⬜ Zero answers | Analysis explains the format instead; no score recorded |
+| EC-10.7 | ⬜ Template constraint fails at runtime | Instance discarded, regenerate; if it fails 3×, fall back to a static item and alert |
+| EC-10.8 | ⬜ Student reports a wrong answer key | Flag → template quarantined pending review; **all affected attempts re-scored** |
+| EC-10.9 | ⬜ Section has fewer verified templates than questions needed | Repeat topics with different templates; if still short, shorten the section and say so |
+| EC-10.10 | ⬜ Cohort too small for percentile | Synthetic, labelled |
+| EC-10.11 | ⬜ Coding section but device is mobile | Section skipped at start with an explanation |
+| EC-10.12 | ⬜ Student takes the same pattern twice | Different instances guaranteed (params reseeded); improvement tracked |
+| EC-10.13 | ⬜ Calculator-allowed pattern | On-screen basic calculator provided |
+| EC-10.14 | ⬜ Time expires mid-answer | Answer accepted within a 2-second grace, then hard stop |
+
+---
+
+## 5. Data model
+
+Spec §5 declares 8 types. None exist.
+
+| Type | | |
+|---|---|---|
+| `SectionSpec` | ⬜ | Not written |
+| `TestPattern` | ⬜ | Not written |
+| `QuestionTemplate` | ⬜ | Not written |
+| `DistractorRule` | ⬜ | Not written |
+| `TestAttempt` | ⬜ | Not written |
+| `SectionState` | ⬜ | Not written |
+| `Response` | ⬜ | Not written |
+| `SectionAnalysis` | ⬜ | Not written |
+
+---
+
+## 6. Deferred — inter-module
+
+Not gaps in this module. Each needs a module that is not built or not wired
+yet, and each is listed so it is not mistaken for an oversight.
+
+The spec names **M12, M15, M16, M19**. Until those are wired, anything
+depending on them is blocked rather than unstarted, and the distinction
+matters: one is work waiting to be done and the other is work that cannot
+begin.
+
+---
+
+## 7. First moves
+
+When work begins, the order that has worked on M01 and M02:
+
+1. **The manifest and the ports.** `module.json` with `depends_on` declaring
+   every upstream as OPTIONAL, each with an `on_missing` sentence a student
+   can act on. Rule 2: a missing dependency narrows scope, never quality, and
+   never silently.
+2. **Identity before endpoints.** Router-level `enforce_access` on
+   `ai_core.identity`, so no route can be written without it. A per-route
+   check is the one somebody omits on the sixteenth endpoint, and the
+   sixteenth endpoint is the one that leaks.
+3. **The P0 that carries the module's name**, not the easiest one.
+4. **Contract gates from the first commit** — every route has a client, every
+   hook has a screen, every response field is declared on the frontend. M01
+   shipped ten routes nobody could reach before these existed.
+5. **A golden corpus before the third extraction fix**, not after. On M02 it
+   found four real bugs within an hour of existing.
+

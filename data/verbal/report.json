@@ -1,0 +1,28 @@
+{
+ "parsed": 135,
+ "keyed": 134,
+ "unkeyed": [
+  "v5.I.3"
+ ],
+ "by_basis": {
+  "computed": 27,
+  "model_draft": 107
+ },
+ "by_confidence": {
+  "high": 114,
+  "medium": 7,
+  "low": 13
+ },
+ "set_aside": {
+  "syllogism: format not handled": 4,
+  "module 1 (Sentence completion): not parsed yet or not scoreable as written": 1,
+  "module 4 (Rewriting sentences): not parsed yet or not scoreable as written": 1,
+  "module 6 (Logical ordering of sentences): not parsed yet or not scoreable as written": 1,
+  "module 7 (Reading comprehension): not parsed yet or not scoreable as written": 1,
+  "module 8 (Critical reasoning): not parsed yet or not scoreable as written": 1,
+  "module 9 (Idioms): not parsed yet or not scoreable as written": 1,
+  "module 10 (Phrasal verbs): not parsed yet or not scoreable as written": 1,
+  "module 12 (Punctuation): not parsed yet or not scoreable as written": 1,
+  "module 13 (Email writing): not parsed yet or not scoreable as written": 1
+ }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "backend-m10-aptitude-oa-engine"
+version = "0.0.1"
+description = "M10 Aptitude / OA Engine: verbal item import and answer-key drafting"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+import = ["python-docx>=1.1", "openpyxl>=3.1"]
+dev = ["pytest>=8", "ruff>=0.6", "python-docx>=1.1", "openpyxl>=3.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["gate: acceptance gates that must always pass"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

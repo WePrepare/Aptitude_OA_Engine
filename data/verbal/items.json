@@ -1,0 +1,3352 @@
+[
+ {
+  "id": "v2.I.1",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 1,
+  "kind": "error_spotting",
+  "stem": "India is one of the countries (a) which has refused to sign (b) the Test Ban Treaty in spite of pressure (c) from several powerful nations (d). No error (e).",
+  "options": {
+   "A": "India is one of the countries",
+   "B": "which has refused to sign",
+   "C": "the Test Ban Treaty in spite of pressure",
+   "D": "from several powerful nations",
+   "E": "No error"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.2",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 2,
+  "kind": "error_spotting",
+  "stem": "The Chief Cashier, Mr. Malhotra (a), together with three clerks (b), have been suspended (c), for negligence (d). No error (e).",
+  "options": {
+   "A": "The Chief Cashier, Mr. Malhotra",
+   "B": "together with three clerks",
+   "C": "have been suspended",
+   "D": "for negligence",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.3",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 3,
+  "kind": "error_spotting",
+  "stem": "Many students opt for biology (a) because medicine is (b) one of the subjects (c) that attracts them (d). No error (e).",
+  "options": {
+   "A": "Many students opt for biology",
+   "B": "because medicine is",
+   "C": "one of the subjects",
+   "D": "that attracts them",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.4",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 4,
+  "kind": "error_spotting",
+  "stem": "This shelf, which contains (a) a number of costly articles (b) collected from different countries (c), were bought from Mumbai (d). No error (e).",
+  "options": {
+   "A": "This shelf, which contains",
+   "B": "a number of costly articles",
+   "C": "collected from different countries",
+   "D": "were bought from Mumbai",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.5",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 5,
+  "kind": "error_spotting",
+  "stem": "An important member of a gang of thieves (a) who had indulged in several cases of robbery (b) have now surrendered (c) before the police (d). No error (e).",
+  "options": {
+   "A": "An important member of a gang of thieves",
+   "B": "who had indulged in several cases of robbery",
+   "C": "have now surrendered",
+   "D": "before the police",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.6",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 6,
+  "kind": "error_spotting",
+  "stem": "The heinous incidents that (a) happened today in Kashmir (b) barely a kilometer away from an army camp (c) has shocked the conscience of the world (d). No error (e).",
+  "options": {
+   "A": "The heinous incidents that",
+   "B": "happened today in Kashmir",
+   "C": "barely a kilometer away from an army camp",
+   "D": "has shocked the conscience of the world",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.7",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 7,
+  "kind": "error_spotting",
+  "stem": "The purpose for which (a) a series of attacks were made (b) on the factory premises (c) by workers were not revealed by the investigating officers (d). No error (e).",
+  "options": {
+   "A": "The purpose for which",
+   "B": "a series of attacks were made",
+   "C": "on the factory premises",
+   "D": "by workers were not revealed by the investigating officers",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "\"a series of attacks were made\" in (b) is also debatable",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.8",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 8,
+  "kind": "error_spotting",
+  "stem": "Atomic Energy is (a) one of the Departments (b) which is being looked after (c) directly by the Prime Minister (d). No error (e).",
+  "options": {
+   "A": "Atomic Energy is",
+   "B": "one of the Departments",
+   "C": "which is being looked after",
+   "D": "directly by the Prime Minister",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.9",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 9,
+  "kind": "error_spotting",
+  "stem": "We are hoping that (a) the new President will take steps (b) to stem the erosion in values (c) that have dogged our politics (d). No error (e).",
+  "options": {
+   "A": "We are hoping that",
+   "B": "the new President will take steps",
+   "C": "to stem the erosion in values",
+   "D": "that have dogged our politics",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.I.10",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "I",
+  "number": 10,
+  "kind": "error_spotting",
+  "stem": "A number of high-level meetings (a) called by the Chief Election Commissioner (b) has recommended (c) that the elections be held as scheduled (d). No error (e).",
+  "options": {
+   "A": "A number of high-level meetings",
+   "B": "called by the Chief Election Commissioner",
+   "C": "has recommended",
+   "D": "that the elections be held as scheduled",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.II.1",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "II",
+  "number": 1,
+  "kind": "error_spotting",
+  "stem": "The bearded old man (a) whom, they thought, (b) had stolen the money (c) turned out to be innocent (d). No error (e).",
+  "options": {
+   "A": "The bearded old man",
+   "B": "whom, they thought",
+   "C": "had stolen the money",
+   "D": "turned out to be innocent",
+   "E": "No error"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.II.2",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "II",
+  "number": 2,
+  "kind": "error_spotting",
+  "stem": "The chief guest was (a) a popular film star (b) who had acted in several hit movies (c) and who everyone wanted to meet (d). No error (e).",
+  "options": {
+   "A": "The chief guest was",
+   "B": "a popular film star",
+   "C": "who had acted in several hit movies",
+   "D": "and who everyone wanted to meet",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.II.3",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "II",
+  "number": 3,
+  "kind": "error_spotting",
+  "stem": "One should be prepared to work hard (a) and make sacrifices (b) if he wants to (c) succeed in life (d). No error (e).",
+  "options": {
+   "A": "One should be prepared to work hard",
+   "B": "and make sacrifices",
+   "C": "if he wants to",
+   "D": "succeed in life",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"if he wants to\" after \"One\" is accepted in American English; the key assumes \"one\"",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.1",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 1,
+  "kind": "error_spotting",
+  "stem": "After studying the work (a) of the new recruit (b) the manager told him that (c) he is very unhappy with his performance (d). No error (e).",
+  "options": {
+   "A": "After studying the work",
+   "B": "of the new recruit",
+   "C": "the manager told him that",
+   "D": "he is very unhappy with his performance",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.2",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 2,
+  "kind": "error_spotting",
+  "stem": "In spite of spirited performance (a) by the defence lawyer (b) the accused was convicted (c) and ordered to be hung (d). No error (e).",
+  "options": {
+   "A": "In spite of spirited performance",
+   "B": "by the defence lawyer",
+   "C": "the accused was convicted",
+   "D": "and ordered to be hung",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.3",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 3,
+  "kind": "error_spotting",
+  "stem": "The Minister promised that (a) he would take up the matter with the Chief Minister (b) as soon as he will receive the details (c) from the District Collector (d). No error (e).",
+  "options": {
+   "A": "The Minister promised that",
+   "B": "he would take up the matter with the Chief Minister",
+   "C": "as soon as he will receive the details",
+   "D": "from the District Collector",
+   "E": "No error"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.4",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 4,
+  "kind": "error_spotting",
+  "stem": "My watch showed the time as 5.30 (a) but I knew that (b) it was wrong (c) as I heard the 5 o'clock siren only a few minutes earlier (d). No error (e)",
+  "options": {
+   "A": "My watch showed the time as 5.30",
+   "B": "but I knew that",
+   "C": "it was wrong",
+   "D": "as I heard the 5 o'clock siren only a few minutes earlier",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.5",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 5,
+  "kind": "error_spotting",
+  "stem": "Talking to the teachers (a), the Principal clarified that (b) what happened in the auditorium the previous day (c) was what he was referring to (d). No error (e).",
+  "options": {
+   "A": "Talking to the teachers",
+   "B": "the Principal clarified that",
+   "C": "what happened in the auditorium the previous day",
+   "D": "was what he was referring to",
+   "E": "No error"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.6",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 6,
+  "kind": "error_spotting",
+  "stem": "Mr.Reddy has come back from office in the evening (a) and then went out (b) to meet a friend (c) who is leaving for Tokyo tomorrow (d). No error (e).",
+  "options": {
+   "A": "Mr.Reddy has come back from office in the evening",
+   "B": "and then went out",
+   "C": "to meet a friend",
+   "D": "who is leaving for Tokyo tomorrow",
+   "E": "No error"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.7",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 7,
+  "kind": "error_spotting",
+  "stem": "At the end of a marathon session (a), the committee decided that (b) there was no need to review the decision (c) it took at its previous meeting (d). No error (e).",
+  "options": {
+   "A": "At the end of a marathon session",
+   "B": "the committee decided that",
+   "C": "there was no need to review the decision",
+   "D": "it took at its previous meeting",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.8",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 8,
+  "kind": "error_spotting",
+  "stem": "When John heard that (a) his father has had a heart attack (b), he decided to cancel his holiday (c) and return home (d). No error (e).",
+  "options": {
+   "A": "When John heard that",
+   "B": "his father has had a heart attack",
+   "C": "he decided to cancel his holiday",
+   "D": "and return home",
+   "E": "No error"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.9",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 9,
+  "kind": "error_spotting",
+  "stem": "If I would have heard (a) about the tragedy earlier (b), I would have gone there (c) and tried to help the victims (d). No error (e).",
+  "options": {
+   "A": "If I would have heard",
+   "B": "about the tragedy earlier",
+   "C": "I would have gone there",
+   "D": "and tried to help the victims",
+   "E": "No error"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.III.10",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "III",
+  "number": 10,
+  "kind": "error_spotting",
+  "stem": "On the occasion of Gandhi Jayanthi (a), the government decided to (b), grant freedom to all life convicts (c) who already served ten years or more of their jail term (d). No error (e).",
+  "options": {
+   "A": "On the occasion of Gandhi Jayanthi",
+   "B": "the government decided to",
+   "C": "grant freedom to all life convicts",
+   "D": "who already served ten years or more of their jail term",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.IV.1",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "IV",
+  "number": 1,
+  "kind": "error_spotting",
+  "stem": "The manager called a meeting of the staff (a) and asked them to complete (b) the work on hand before Friday (c) and the place must be kept clean (d), No error (e).",
+  "options": {
+   "A": "The manager called a meeting of the staff",
+   "B": "and asked them to complete",
+   "C": "the work on hand before Friday",
+   "D": "and the place must be kept clean",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.IV.2",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "IV",
+  "number": 2,
+  "kind": "error_spotting",
+  "stem": "The international conference (a) convened by the UN Secretary General (b) deliberated on the issue of nuclear disarmament (c) and several important decisions retaken (d). No error (e).",
+  "options": {
+   "A": "The international conference",
+   "B": "convened by the UN Secretary General",
+   "C": "deliberated on the issue of nuclear disarmament",
+   "D": "and several important decisions retaken",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.IV.3",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "IV",
+  "number": 3,
+  "kind": "error_spotting",
+  "stem": "Looking at the overcast sky (a), the proposed trip was cancelled by the Principal (b) and informed the students (c) that a new date would be announced soon (d). No error (e).",
+  "options": {
+   "A": "Looking at the overcast sky",
+   "B": "the proposed trip was cancelled by the Principal",
+   "C": "and informed the students",
+   "D": "that a new date would be announced soon",
+   "E": "No error"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "the dangling \"Looking at...\" is the likeliest intended error",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.VI.1",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "VI",
+  "number": 1,
+  "kind": "error_spotting",
+  "stem": "According to the census figures (a) released recently by the United Nations (b), the population of Tokyo (c) is greater than London (d). No error (e).",
+  "options": {
+   "A": "According to the census figures",
+   "B": "released recently by the United Nations",
+   "C": "the population of Tokyo",
+   "D": "is greater than London",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v2.VI.2",
+  "section": "verbal",
+  "topic": "Error spotting",
+  "module": 2,
+  "part": "VI",
+  "number": 2,
+  "kind": "error_spotting",
+  "stem": "The batting techniques employed (a) by the Australian cricket team (b) are far more effective (c) than the Indian team (d). No error (e).",
+  "options": {
+   "A": "The batting techniques employed",
+   "B": "by the Australian cricket team",
+   "C": "are far more effective",
+   "D": "than the Indian team",
+   "E": "No error"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "The rising cost of government bureaucracy have made it all but impossible to reign in the budget deficit.",
+  "options": {
+   "A": "The rising cost",
+   "B": "Since the rising costs",
+   "C": "Because of the rising costs",
+   "D": "The rising costs",
+   "E": "Rising cost"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "In a co-publication agreement, ownership of both the material and its means of distribution are equally shared by the parties.",
+  "options": {
+   "A": "Its means of distribution are equally shared by the parties.",
+   "B": "Its means of distribution are shared equally by each of the parties.",
+   "C": "Its means of distribution is equally shared by the parties.",
+   "D": "their means of distribution is equally shared by the parties.",
+   "E": "the means of distribution are equally shared by the parties."
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "The rise in negative attitudes toward foreigners indicate that the country is becoming less tolerant, and therefore that the opportunities are ripe for extremist groups to exploit the illegal immigration problem.",
+  "options": {
+   "A": "indicate that the country is becoming less tolerant, and therefore that",
+   "B": "indicate that the country is becoming less tolerant, and therefore",
+   "C": "indicates that the country is becoming less tolerant, and therefore that",
+   "D": "indicates that the country is becoming less tolerant, and therefore",
+   "E": "indicates that the country is becoming less tolerant of and therefore that"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "The harvest of grapes in the local valleys decreased in 1990 for the third straight year but were still at a robust level.",
+  "options": {
+   "A": "The harvest of grapes in the local valleys decreased in 1990 for the third straight year but were",
+   "B": "The harvest of grapes in the local valleys began to decrease in 1990 for the third straight year but were",
+   "C": "In 1990, the harvest of grapes in the local valleys decreased for the third straight year but were",
+   "D": "The harvest of grapes in the local valleys decreased for the third straight year in 1990 but was",
+   "E": "The harvest of grapes in the local valleys began to decreasing in 1990 for the third straight year but was"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "Each of the book's protagonists – Mark Streit, Mary Eby, and Dr.Thomas – has a powerful, dynamic personality.",
+  "options": {
+   "A": "Each of the book's protagonists – Mark Streit, Mary Eby, and Dr.Thomas – has",
+   "B": "Each of the book's protagonists – Mark Streit, Mary Eby, and Dr.Thomas – have",
+   "C": "All the book's protagonists – Mark Streit, Mary Eby, and Dr.Thomas – has",
+   "D": "Mark Streit, Mary Eby, and Dr.Thomas – the book's protagonists – each has",
+   "E": "Each of the book's protagonists – Mark Streit, Mary Eby, and Dr.Thomas – could have had"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.6",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "In the past few years and to this day, many teachers of math and science had chosen to return to the private sector.",
+  "options": {
+   "A": "had chosen to return to the private sector.",
+   "B": "having chosen to return to the private sector.",
+   "C": "chose to return to the private sector.",
+   "D": "have chosen to return to the private sector.",
+   "E": "had chosen returning to the private sector."
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.7",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "The process by which the community influence the actions of its members is known as social control.",
+  "options": {
+   "A": "influence the actions of its members",
+   "B": "influences the actions of its members",
+   "C": "had influenced the actions of its members",
+   "D": "influences the actions of their members",
+   "E": "will influence the actions of its members"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.8",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "The set of propositions which was discussed by the panel have been published in the society journal.",
+  "options": {
+   "A": "which was discussed by the panel have",
+   "B": "which were discussed by the panel have",
+   "C": "that was discussed by the panel has",
+   "D": "which were discussed by the panel has",
+   "E": "which was discussed, by the panel, has"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.9",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "On the African continent, the incidence of deficiencies correlates positively with the level of solar radiation",
+  "options": {
+   "A": "deficiencies correlates positively with",
+   "B": "deficiencies correlate positively with",
+   "C": "deficiencies, correlate positively with,",
+   "D": "deficiencies correlate positively to",
+   "E": "deficiencies correlates positively to"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.10",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "Her brother along with her parents insist that she remains in school.",
+  "options": {
+   "A": "insist",
+   "B": "insists",
+   "C": "are insisting",
+   "D": "were insisting",
+   "E": "have insisted"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.11",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 11,
+  "kind": "mcq",
+  "stem": "The first of a number of receptions and testimonial dinners for the departing school superintendent have been scheduled, with more events still in the planning stage.",
+  "options": {
+   "A": "have been scheduled, with more events still",
+   "B": "have been scheduled, and with more events still",
+   "C": "has been scheduled, and with more events still",
+   "D": "has been scheduled, with more events still",
+   "E": "have been scheduled, and there is still more events"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.12",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 12,
+  "kind": "mcq",
+  "stem": "The doctrine applies in Canada, where there is a federal law and a provincial law that are each valid and consistent.",
+  "options": {
+   "A": "is a federal law and a provincial law that are each valid and",
+   "B": "are a federal law and a provincial law that are each valid and",
+   "C": "are a federal law and a provincial law both of which are each valid and",
+   "D": "is a federal law and a provincial law both of which are each valid and",
+   "E": "are a federal law and a provincial law that are each valid or"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"there is\" with a compound subject is sometimes accepted; check against the source answer",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.13",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 13,
+  "kind": "mcq",
+  "stem": "Since neither of the agencies had submitted the necessary documentation, each were required to reapply for the grant the following year.",
+  "options": {
+   "A": "each were required to reapply for the grant the following year",
+   "B": "each were required, the following year, to reapply for the grant",
+   "C": "each was required to reapply for the grant the following year",
+   "D": "both were required to reapply, the following year, for the grant",
+   "E": "it was required to reapply for the grant the following year"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.14",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 14,
+  "kind": "mcq",
+  "stem": "Despite their avowed opposition to the strike, no one from among the dozens of nonunion workers were willing to cross the picket line.",
+  "options": {
+   "A": "from among the dozens of nonunion workers were willing",
+   "B": "of the dozens of nonunion workers were willing",
+   "C": "was willing from among the dozens of nonunion workers",
+   "D": "from among the dozens of nonunion workers was willing",
+   "E": "from the dozens of nonunion workers were willing"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.I.15",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "I",
+  "number": 15,
+  "kind": "mcq",
+  "stem": "The official imposition of \"Lysenkoism\" on Russian biologists, with its chilling effects on scientists in countless related fields, illustrate vividly the dangers of government interference with science.",
+  "options": {
+   "A": "illustrate vividly the dangers of government interference with science",
+   "B": "illustrate the dangers of government interference with science vividly",
+   "C": "illustrates vividly the dangers of government interference with science",
+   "D": "vividly illustrate the dangers of government interference with science",
+   "E": "vividly illustrates how dangerous can be government interference with science"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "Except for you and I, everyone brought a present to the party.",
+  "options": {
+   "A": "Except for you and I, everyone brought",
+   "B": "With exception of you and I, everyone brought",
+   "C": "Except for you and I, everyone had brought",
+   "D": "Except for you and me, everyone brought",
+   "E": "Except for you and me, everyone had brought"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "When one reads the poetry of the seventeenth century, you find a striking contrast between the philosophy of the Cavalier poets such as Suckling and the attitude of the Metaphysical poets such as Donne.",
+  "options": {
+   "A": "When one reads the poetry of the seventeenth century, you find",
+   "B": "When one reads the poetry of the seventeenth century, one finds",
+   "C": "When one reads the poetry of the seventeenth century, he finds",
+   "D": "If one reads the poetry of the 17th century, you find",
+   "E": "As you read the poetry of the 17th century, one finds"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "The football team's winning it's first game of the season excited the student body.",
+  "options": {
+   "A": "The football team's winning it's first game of the season",
+   "B": "The football team having won it's first game of the season",
+   "C": "The football team's having won it's first game of the season",
+   "D": "The football team's winning its first game of the season",
+   "E": "The football team winning it's first game of the season"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "Anyone interested in the use of computers can learn much if you have access to a state-of-the-art microcomputer.",
+  "options": {
+   "A": "if you have access to",
+   "B": "if he has access to",
+   "C": "if access is available to",
+   "D": "by access to",
+   "E": "from access to"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "No one but him could have told them that the thief was I.",
+  "options": {
+   "A": "him could have told them that the thief was I",
+   "B": "he could have told them that the thief was I",
+   "C": "he could have told them that the thief was me",
+   "D": "him could have told them that the thief was me",
+   "E": "he could have told them the thief was me"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"but\" as a preposition takes \"him\"; \"was I\" is the formal predicate. Some keys prefer \"he\".",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.6",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "We want the teacher to be him who has the best rapport with the students.",
+  "options": {
+   "A": "We want the teacher to be him",
+   "B": "We want the teacher to be he",
+   "C": "We want him to be the teacher",
+   "D": "We desire that the teacher be him",
+   "E": "We anticipate that the teacher will be him"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "an infinitive with its own subject takes the objective \"him\"",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.7",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "If anyone calls while we are in conference, tell them that I will return their call after the meeting.",
+  "options": {
+   "A": "them that I will return their call after the meeting",
+   "B": "him or her that I will return their call after the meeting",
+   "C": "them that I would return their call after the meeting",
+   "D": "the person that I will return the call after the meeting",
+   "E": "him or her that I would return the call after the meeting is over"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "the only option that avoids the singular \"anyone\" / plural \"them\" clash",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.8",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "Blake is among the very few individuals who critics regard as genuinely significant in the history of both art and literature.",
+  "options": {
+   "A": "who critics regard as genuinely significant in the history of both",
+   "B": "whom critics regard as genuinely significant in the history of both",
+   "C": "whom critics regard as genuinely significant both in the history of",
+   "D": "who critics regard as genuinely significant both in the history of",
+   "E": "who is regarded by critics as genuinely significant in the history of both"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.9",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "The press secretary announced that neither himself nor the President would be available for questions until they had had more time to examine the report.",
+  "options": {
+   "A": "neither himself nor the President would be",
+   "B": "neither he or the President was",
+   "C": "neither he nor the President would be",
+   "D": "he and the President will not be",
+   "E": "he nor the President would be"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.10",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "It was us who had left before he arrived.",
+  "options": {
+   "A": "us who had left before he arrived",
+   "B": "we who had left before he arrived",
+   "C": "we who had went before he arrived",
+   "D": "us who had went before he arrived",
+   "E": "we who had left before the time he had arrived"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.11",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 11,
+  "kind": "mcq",
+  "stem": "Everyone of us have understood that without him helping us we would not have succeeded in our program over the past six months.",
+  "options": {
+   "A": "Everyone of us have understood that without him helping us",
+   "B": "Everyone of us has understood that without his helping us",
+   "C": "Everyone of us have understood that without his help",
+   "D": "Everyone of us has understood that without him helping us",
+   "E": "Every single one of us have understood that without him helping us"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.12",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 12,
+  "kind": "mcq",
+  "stem": "Neither the judge nor I am ready to announce who the winner is.",
+  "options": {
+   "A": "Neither the judge nor I am ready to announce who the winner is.",
+   "B": "Neither the judge nor I are ready to announce who the winner is.",
+   "C": "Neither the judge nor I are ready to announce who is the winner.",
+   "D": "Neither the judge nor I am ready to announce who is the winner.",
+   "E": "Neither I or the judge are ready to announce who is the winner."
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.13",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 13,
+  "kind": "mcq",
+  "stem": "Whoever objects to me going to the convention ought to state her position promptly.",
+  "options": {
+   "A": "Whoever objects to me",
+   "B": "Whomever objects to me",
+   "C": "Whomever objects to my",
+   "D": "Whoever objects to my",
+   "E": "Whoever has an objection to me"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.II.14",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "II",
+  "number": 14,
+  "kind": "mcq",
+  "stem": "With the exception of Frank and I, everyone in the class finished the assignment before the bell rang.",
+  "options": {
+   "A": "Frank and I, everyone in the class finished",
+   "B": "Frank and me, everyone in the class finished",
+   "C": "Frank and me, everyone in the class had finished",
+   "D": "Frank and I, everyone in the class had finished",
+   "E": "Frank and me everyone in the class finished"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "If she was to decide to go to college, I, for one, would recommend that she plan to go to Yale.",
+  "options": {
+   "A": "If she was to decide to go to college,",
+   "B": "if she were to decide to go to college,",
+   "C": "Had she decided to go to college,",
+   "D": "In the event that she decides to go to college,",
+   "E": "Supposing she was to decide to go to college,"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "If they would have taken greater care in the disposal of the nuclear waste, the disaster would not have occurred.",
+  "options": {
+   "A": "If they would have taken greater care",
+   "B": "Unless they took greater care",
+   "C": "Had they not taken greater care",
+   "D": "If they had taken greater care",
+   "E": "If they took greater care"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "I might have provided a happier ending if I was the author of that novel.",
+  "options": {
+   "A": "ending if I was the author of that novel",
+   "B": "ending, if I were the author of that novel",
+   "C": "ending. If I were the author of that novel",
+   "D": "ending if I had been the author of that novel",
+   "E": "ending, if I had to be the author of that novel"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "Common knowledge tells us that sensible exercise and eating properly will result in better health.",
+  "options": {
+   "A": "eating properly will result",
+   "B": "proper diet results",
+   "C": "dieting will result",
+   "D": "proper diet result",
+   "E": "eating properly results"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "the compound subject takes a plural verb; the item is weakly set",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "Since we are living in New York for five years, we are reluctant to move to another city.",
+  "options": {
+   "A": "Since we are living",
+   "B": "Being that we are living",
+   "C": "Being that we have been",
+   "D": "Since we have been living",
+   "E": "Since we were living"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.6",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "Parker's testimony made it clear that he appointed Ryan before he had become aware of Ryan's alleged underworld connections.",
+  "options": {
+   "A": "he appointed Ryan before he had become aware",
+   "B": "he appointed Ryan before his awareness",
+   "C": "he had appointed Ryan prior to his having become aware",
+   "D": "his appointment of Ryan preceded awareness",
+   "E": "he had appointed Ryan before becoming aware"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.7",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "Mario had already swum five laps when I jumped into the pool.",
+  "options": {
+   "A": "had already swum five laps when I",
+   "B": "already swam five laps when I",
+   "C": "already swam five laps when I had",
+   "D": "had already swum five laps when I had",
+   "E": "had already swam five laps when I"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.8",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "Although the theory of continental drift was not widely accepted until the mid-twentieth century, the basic concept had been described as early as 1620.",
+  "options": {
+   "A": "was not widely accepted until the mid-twentieth century, the basic concept had been",
+   "B": "was not widely accepted until the mid-twentieth century, the basic concept was",
+   "C": "was not widely accepted until the mid-twentieth century, the basic concept has been",
+   "D": "had not been widely accepted until the mid-twentieth century, the basic concept has been",
+   "E": "had not been widely accepted until the mid-twentieth century, the basic concept was"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.9",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "To be sure, there would be scarcely no time left over for other things if school children would have been expected to have considered all sides of every matter on which they hold opinions.",
+  "options": {
+   "A": "would have been expected to have considered",
+   "B": "should have been expected to have considered",
+   "C": "were expected to consider",
+   "D": "will be expected to have been considered",
+   "E": "were expected to be considered"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.10",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "No Student had ought to be put into a situation where he has to choose between his loyalty to his friends and his duty to the class.",
+  "options": {
+   "A": "No Student had ought to be put into a situation where",
+   "B": "No Student had ought to be put into a situation in which",
+   "C": "No Student should be put into a situation where",
+   "D": "No Student ought to be put into a situation where",
+   "E": "No Student is to be put into a situation where"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.11",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 11,
+  "kind": "mcq",
+  "stem": "Most of the homes that were destroyed in last summer's bush fires were built with wood-shake roofs.",
+  "options": {
+   "A": "Most of the homes that were destroyed in last summer's bush fires were",
+   "B": "Last summer, bush fires destroyed most of the homes that were",
+   "C": "Most of the homes that were destroyed in last summer's bush fires had been",
+   "D": "Most of the homes that the bush fires destroyed last summer's have been",
+   "E": "Most of the homes destroyed in last summer's bush fires were being"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"had been built\" (C) is also grammatical",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.12",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 12,
+  "kind": "mcq",
+  "stem": "In the past few years and to this day, many teachers of math and science had chosen to return to the private sector.",
+  "options": {
+   "A": "had chosen to return to the private sector.",
+   "B": "having chosen to return to the private sector.",
+   "C": "chose to return to the private sector.",
+   "D": "have chosen to return to the private sector.",
+   "E": "had chosen returning to the private sector."
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.13",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 13,
+  "kind": "mcq",
+  "stem": "The Director General of the World Trade Organization says he is very disappointed that talks in Geneva on trade liberalization had not reached an agreement.",
+  "options": {
+   "A": "he is very disappointed that talks in Geneva on trade liberalization have not reached an agreement.",
+   "B": "he was very disappointed that talks in Geneva on trade liberalization have not reached an agreement.",
+   "C": "he is very disappointed that talks in Geneva on trade liberalization have not reached into an agreement.",
+   "D": "he is very disappointed that talks of Geneva on trade liberalization have not reached an agreement."
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.14",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 14,
+  "kind": "mcq",
+  "stem": "After the author completed the novel, he is murdered by the distributor.",
+  "options": {
+   "A": "he would be murdered by the distributor.",
+   "B": "he was murdered by the distributor",
+   "C": "he would have been murdered by the distributor",
+   "D": "he is murdered by the distributor"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.III.15",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "III",
+  "number": 15,
+  "kind": "mcq",
+  "stem": "Baz Luhrmann's latest work on Paris' famous nightclub tries to take us into a real world of love and passion, but the route it selected through musical and theatrical artifice is riddled with the same weaknesses that plagues the 19th century Bohemians.",
+  "options": {
+   "A": "but the route it selected through music and theatrical artifice is riddled with the same weaknesses that plagues the 19th century Bohemians.",
+   "B": "but the route it selected through music and theatrical artifice was riddled with the same weaknesses that plagued the 19th century Bohemians.",
+   "C": "but the route it selects through music and theatrical artifice is riddled with the same weaknesses that plagues the 19th century Bohemians.",
+   "D": "But the route it selects through music and theatrical artifice is riddled with the same weaknesses that plagued the 19th century Bohemians."
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "In giving expression to the play instincts of the human race, new vigor and effectiveness are afforded by recreation to the body and to the mind.",
+  "options": {
+   "A": "new vigor and effectiveness are afforded by recreation to the body and to the mind",
+   "B": "recreation affords new vigor and effectiveness to the body and to the mind",
+   "C": "there are afforded new vigor and effectiveness to the body and to the mind",
+   "D": "by recreation the body and mind are afforded new vigor and effectiveness",
+   "E": "the body and the mind afford new vigor and effectiveness to themselves by recreation"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "Having stole the money, the police searched the thief.",
+  "options": {
+   "A": "Having stole the money, the police searched the thief.",
+   "B": "Having stolen the money, the thief was searched by the police.",
+   "C": "Having stole the money, the police searched the thief",
+   "D": "Having stole the money, the thief was searched by the police.",
+   "E": "Being that he stole the money, the police searched the thief."
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "On entering the stadium, cheers greeted them as a sign of universal approval of their great achievement.",
+  "options": {
+   "A": "On entering the stadium, cheers greeted them",
+   "B": "On entering the stadium, they were greeted by cheers",
+   "C": "While entering the stadium cheers greeted them",
+   "D": "While entering the stadium: cheers greeted them"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "A thoroughly frightened child was seen by her cowering in the corner of the room.",
+  "options": {
+   "A": "A thoroughly frightened child was seen by her cowering in the corner of the room.",
+   "B": "Cowering in the corner of the room a thoroughly frightened child was seen by her.",
+   "C": "She saw, cowering in the corner of the room, a thoroughly frightened child",
+   "D": "A thoroughly frightened child, cowering in the corner of the room, was seen by her.",
+   "E": "She saw a thoroughly frightened child who was cowering in the corner of the room."
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "option C is also acceptable",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "Unless they reverse present policies immediately, the world may suffer permanent damage from the unregulated use of pesticides.",
+  "options": {
+   "A": "Unless they reverse present policies",
+   "B": "Unless present policies are reversed",
+   "C": "Unless present policies will be reversed",
+   "D": "If it will not reverse present policies",
+   "E": "If present policies will not be reversed"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.6",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "Before starting a program of diet and exercise, a consultation with your physician is advisable.",
+  "options": {
+   "A": "a consultation with your physician is advisable",
+   "B": "it is advisable to have a consultation with your physician",
+   "C": "a physician's consultation is advisable",
+   "D": "a consultation with your physician is necessary",
+   "E": "you should consult your physician"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.7",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "Undaunted by the political repercussions of his decision, the new gasoline rationing plan was announced by the Governor at the state office building last Friday.",
+  "options": {
+   "A": "the new gasoline rationing plan was announced by the Governor",
+   "B": "the Governor's new gasoline rationing plan was announced",
+   "C": "the Governor made the announcement concerning the new gasoline rationing plan",
+   "D": "the new gasoline rationing plan of the Governor was announced",
+   "E": "the Governor announced the new gasoline rationing plan"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.8",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "By focusing on poverty, the other causes of crime – such as the breakup of the nuclear family, changing morals, the loss of community, etc., - have been overlooked by sociologists.",
+  "options": {
+   "A": "the  other causes of crime – such as the breakup of the nuclear family, changing morals, the loss of community, etc. - have been overlooked by sociologists.",
+   "B": "the other causes of crime have been overlooked by sociologists – such as the breakup of the nuclear family, changing morals, the loss of community, etc.",
+   "C": "there are other causes of crime that have been overlooked by sociologists – such as the breakup of the nuclear family, changing morals, the loss of community, etc.",
+   "D": "crimes – such as the breakup of the nuclear family, changing morals, the loss of community, etc. - have been overlooked by sociologists.",
+   "E": "sociologists have overlooked the  other causes of crime – such as the breakup of the nuclear family, changing morals, the loss of community, etc."
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.9",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "It was decided by us that the emphasis would be placed on the results that might be attained.",
+  "options": {
+   "A": "It was decided by us that the emphasis would be placed on the results that might be attained.",
+   "B": "We decided that the emphasis would be placed on the results that might be attained.",
+   "C": "We decided to emphasize the results that might be attained.",
+   "D": "We decided to emphasize the results we might attain.",
+   "E": "It was decided that we would place emphasis on the results that might be attained."
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "options C and D are both active; D is the shorter",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.IV.10",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "IV",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "Familiar with the terrain from previous visits, the explorer's search for the abandoned mine site was a success.",
+  "options": {
+   "A": "the explorer's search for the abandoned mine site was a success",
+   "B": "the success of the explorer's search for the abandoned mine site was assured",
+   "C": "the explorer succeeded in finding the abandoned mine site",
+   "D": "the search by the explorer for the abandoned mine was successful",
+   "E": "the explorer in his search for the abandoned mine site was a success Bottom of Form"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.V.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "V",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "The bitter cold the Midwest is experiencing is potentially life threatening to stranded motorists unless well-insulated with protective clothing.",
+  "options": {
+   "A": "stranded motorists unless well-insulated",
+   "B": "stranded motorists unless being insulated",
+   "C": "stranded motorists unless they are well-insulated",
+   "D": "stranded motorists unless there is insulation",
+   "E": "the stranded motorist unless insulated"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.V.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "V",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "Our guest let us know that he would be arriving next week in his last letter.",
+  "options": {
+   "A": "that he would be arriving next week in his last letter",
+   "B": "that he was arriving next week in his last letter",
+   "C": "that he will arrive next week in his last letter",
+   "D": "in his last letter that he would be arriving next week",
+   "E": "in his last letter that he was arriving next week"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.V.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "V",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "The horse, ridden by the experienced jockey with the broken leg, had to be destroyed.",
+  "options": {
+   "A": "horse, ridden by the experienced jockey with the broken leg, had",
+   "B": "horse ridden by the experienced jockey with the broken leg had",
+   "C": "horse with the broken leg ridden by the experienced, jockey had",
+   "D": "horse with the broken leg ridden by the experienced jockey, had",
+   "E": "horse with the broken leg, ridden by the experienced jockey, had"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.V.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "V",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "Crossing the street, a car almost struck us.",
+  "options": {
+   "A": "Crossing the street, a car almost struck us.",
+   "B": "A car almost struck us, crossing the street.",
+   "C": "As we crossed the street, a car almost struck us.",
+   "D": "A car, crossing the street, almost struck us.",
+   "E": "Having crossed the street, a car almost struck us."
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.V.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "V",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "The sportsman is the nephew of the old man, who won the gold medal at the Olympics.",
+  "options": {
+   "A": "The sportsman is the nephew of the old man, who won the gold medal at the Olympics.",
+   "B": "The sportsman is the nephew of the old man, and has won the gold medal at the Olympics.",
+   "C": "The sportsman, who won the gold medal at the Olympics, is the nephew of the old man.",
+   "D": "The sportsman who is the nephew of the old man, who won the gold medal at the Olympics",
+   "E": "None of the above."
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "the sentence is ambiguous about who won; the key assumes the sportsman",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.1",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "This century began with war brewing in Europe, the industrial revolution well – established, and a nascent communication age.",
+  "options": {
+   "A": "war brewing in Europe, the industrial revolution well – established, and a nascent",
+   "B": "war brewing in Europe, the industrial revolution surging, and a nascent communication age.",
+   "C": "war in Europe, the industrial revolution well – established, and a nascent communication age.",
+   "D": "war brewing in Europe, the industrial revolution well – established, and thecommunication age",
+   "E": "war brewing in Europe, the industrial revolution well – established, and saw the birth of the"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "no option fixes the parallelism completely",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.2",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "Jurassic Park, written by Michael Crichton, and which was first printed in 1988, is a novel about a theme park of the future in which dinosaurs roam free.",
+  "options": {
+   "A": "Jurassic Park, written by Michael Crichton, and which was first printed in 1988,",
+   "B": "Jurassic Park, written by Michael Crichton and first printed in 1988,",
+   "C": "Jurassic Park, which was written by Michael Crichton, and which was first printed in 1988,",
+   "D": "Written by Michael Crichton and first printed in 1988, Jurassic Park",
+   "E": "Jurassic Park, which was written by Michael Crichton and first printed in 1988,"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "option E is also acceptable",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.3",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "The Democrats have accused the Republicans of resorting to dirty tricks by planting a mole on the Democrat's planning committee and then used the information obtained to sabotage the Democrat's campaign.",
+  "options": {
+   "A": "used the information obtained to sabotage",
+   "B": "used the information they had obtained to sabotage",
+   "C": "of using the information they had obtained to sabotage",
+   "D": "using the information obtained to sabotage",
+   "E": "to have used the information obtained to sabotage"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.4",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "Because of his broken hip, John Jones has not and possibly never will be able to run the mile again.",
+  "options": {
+   "A": "has not and possibly never will be able to run",
+   "B": "has not and possibly will never be able to run",
+   "C": "has not been and possibly never would be able to run",
+   "D": "has not and possibly never would be able to run",
+   "E": "has not been able to run and possibly never will be able to run"
+  },
+  "key": {
+   "label": "E",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.5",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "The child is neither encouraged to be critical or to examine all the evidence for his opinion.",
+  "options": {
+   "A": "neither encouraged to be critical or to examine",
+   "B": "neither encouraged to be critical nor to examine",
+   "C": "either encouraged to be critical or to examine",
+   "D": "encouraged either to be critical nor to examine",
+   "E": "not encouraged either to be critical or to examine"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.6",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "When this war is over, no nation will either be isolated in war or peace.",
+  "options": {
+   "A": "either be isolated in war or peace",
+   "B": "be either isolated in war or peace",
+   "C": "be isolated in neither war nor peace",
+   "D": "be isolated either in war or in peace",
+   "E": "be isolated neither in war or peace"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.7",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "However many mistakes have been made in our past, the tradition of America, not only the champion of freedom but also fair play, still lives among millions who can see light and hope scarcely anywhere else.",
+  "options": {
+   "A": "not only the champion of freedom but also fair play,",
+   "B": "the champion of not only freedom but also of fair play,",
+   "C": "the champion not only of freedom but also of fair play,",
+   "D": "not only the champion but also freedom and fair play,",
+   "E": "not the champion of freedom only, but also fair play,"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.8",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "In this particular job we have discovered that to be diligent is more important than being bright.",
+  "options": {
+   "A": "to be diligent is more important than being bright",
+   "B": "for one to be diligent is more important than being bright",
+   "C": "diligence is more important than brightness",
+   "D": "being diligent is more important than to be bright",
+   "E": "by being diligent is more important than being bright"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.9",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "On their return, they not only witnessed the sinking ship but the amazing escape of the passengers.",
+  "options": {
+   "A": "not only witnessed the sinking ship but the",
+   "B": "not only witnessed the sinking ship, but the",
+   "C": "not only witnessed the sinking ship, but also the",
+   "D": "witnessed not only the sinking ship but also the",
+   "E": "witnessed the sinking ship and also the"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v3.VI.10",
+  "section": "verbal",
+  "topic": "Sentence correction",
+  "module": 3,
+  "part": "VI",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "Either you transfer the data which was demanded or file a report explaining why you did not submit the overall annual figures.",
+  "options": {
+   "A": "Either you transfer the data which was demanded",
+   "B": "You either transfer the data, which was demanded",
+   "C": "You either transfer the data which were demanded",
+   "D": "Either you transfer the data, which was demanded",
+   "E": "Either you transfer the data, which were demanded"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"data\" as singular or plural is not settled by the sentence",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.1",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 1,
+  "kind": "syllogism",
+  "stem": "Statements: Some actors are singers. All the singers are dancers. Conclusions: Some actors are dancers.\tNo singer is actor.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "A",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.2",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 2,
+  "kind": "syllogism",
+  "stem": "Statements: All the harmoniums are instruments. All the instruments are flutes. Conclusions: All the flutes are instruments.\tAll the harmoniums are flutes.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "B",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.3",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 3,
+  "kind": "syllogism",
+  "stem": "Statements: Some mangoes are yellow. Some taxo are mangoes. Conclusions: Some mangoes are green.\tTaxo is a yellow.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": null,
+  "servable": false
+ },
+ {
+  "id": "v5.I.4",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 4,
+  "kind": "syllogism",
+  "stem": "Statements: Some ants are parrots. All the parrots are apples. Conclusions: All the apples are parrots.\tSome ants are apples.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "B",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.5",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 5,
+  "kind": "syllogism",
+  "stem": "Statements: Some papers are pens. All the pencils are pens. Conclusions: Some pens are pencils. Some pens are papers.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "E",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.6",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 6,
+  "kind": "syllogism",
+  "stem": "Statements: All the actors are girls. All the girls are beautiful. Conclusions: All the actors are beautiful.\tSome girls are actors.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "E",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.7",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 7,
+  "kind": "syllogism",
+  "stem": "Statements: All the windows are doors. No door is a wall. Conclusions: Some windows are walls.\tNo wall is a door.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "B",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.8",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 8,
+  "kind": "syllogism",
+  "stem": "Statements: All cups are books. All books are shirts. Conclusions: Some cups are not shirts.\tSome shirts are cups.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "B",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.9",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 9,
+  "kind": "syllogism",
+  "stem": "Statements: Some cows are crows. Some crows are elephants. Conclusions: Some cows are elephants. All crows are elephants.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.10",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 10,
+  "kind": "syllogism",
+  "stem": "Statements: All the pencils are pens. All the pens are inks. Conclusions: All the pencils are inks. Some inks are pencils.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "E",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.11",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 11,
+  "kind": "syllogism",
+  "stem": "Statements: Some dogs are bats. Some bats are cats. Conclusions: Some dogs are cats.\tSome cats are dogs.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.12",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 12,
+  "kind": "syllogism",
+  "stem": "Statements: All the trucks are flies. Some scooters are flies. Conclusions: All the trucks are scooters.\tSome scooters are trucks.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.13",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 13,
+  "kind": "syllogism",
+  "stem": "Statements: All buildings are chalks. No chalk is toffee. Conclusions: No building is toffee\tAll chalks are buildings.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "A",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.14",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 14,
+  "kind": "syllogism",
+  "stem": "Statements: All cars are cats. All fans are cats. Conclusions: All cars are fans. Some fans are cars.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.I.15",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "I",
+  "number": 15,
+  "kind": "syllogism",
+  "stem": "Statements: All smart are women. Some women are educated. Conclusions: Some smart are educated. No smart are educated.",
+  "options": {
+   "A": "Only (1) follows",
+   "B": "Only (2) follows",
+   "C": "Either (1) or (2) follows",
+   "D": "Neither (1) nor (2) follows",
+   "E": "Both (1) and (2) follow"
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow (either-or pair)",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.1",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 1,
+  "kind": "syllogism",
+  "stem": "Statements: No door is dog. All the dogs are cats. Conclusions: 1. No door is cat.  2. No cat is door. 3. Some cats are dogs. 4. All the cats are dogs.",
+  "options": {
+   "A": "Only (2) and (4)",
+   "B": "Only (1) and (3)",
+   "C": "Only (3) and (4)",
+   "D": "Only (3)",
+   "E": "All the four"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [3] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.2",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 2,
+  "kind": "syllogism",
+  "stem": "Statements: All green are blue. All blue are white. Conclusions: 1. Some blue are green. 2. Some white are green. 3. Some green are not white. 4. All white are blue.",
+  "options": {
+   "A": "Only (1) and (2)",
+   "B": "Only (1) and (3)",
+   "C": "Only (1) and (4)",
+   "D": "Only (2) and (4)"
+  },
+  "key": {
+   "label": "A",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.3",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 3,
+  "kind": "syllogism",
+  "stem": "Statements: All men are vertebrates. Some mammals are vertebrates. Conclusions: 1. All men are mammals. 2. All mammals are men.  3. Some vertebrates are mammals. 4. All vertebrates are men.",
+  "options": {
+   "A": "Only (4)",
+   "B": "Only (2)",
+   "C": "Only (3)",
+   "D": "Only (1)",
+   "E": "Only (1) and (3)"
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [3] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.4",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 4,
+  "kind": "syllogism",
+  "stem": "Statements: All the phones are scales. All the scales are calculators. Conclusions: 1. All the calculators are scales 2. All the phones are calculators 3. All the scales are phones 4. Some calculators are phones.",
+  "options": {
+   "A": "Only (1) and (4)",
+   "B": "Only (3) and (4)",
+   "C": "Only (2) and (4)",
+   "D": "Only (1) and (2)",
+   "E": "Only (1) and (3)"
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2, 4] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.5",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 5,
+  "kind": "syllogism",
+  "stem": "Statements: Some cars are scooters. No scooter is cycle. Conclusions: 1. No car is cycle. 2. No scooter is car. 3. Some cars are cycles. 4. Some scooters are cars.",
+  "options": {
+   "A": "None of the four.",
+   "B": "All the four.",
+   "C": "Only (1) and (4)",
+   "D": "Only (4)",
+   "E": "Only (2) and (4)"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [4] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.6",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 6,
+  "kind": "syllogism",
+  "stem": "Statements: Some tables are T.V. Some T.V. are radios. Conclusions: 1. Some tables are radios.2. Some radios are tables. 3. All the radios are T.V. 4. All the T.V. are tables.",
+  "options": {
+   "A": "Only (2) and (4)",
+   "B": "Only (1) and (3)",
+   "C": "Only (4)",
+   "D": "Only (1) and (4)",
+   "E": "None of the four."
+  },
+  "key": {
+   "label": "E",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.7",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 7,
+  "kind": "syllogism",
+  "stem": "Statements: Some pens are books. Some books are pencils. Conclusions: 1. Some pens are pencils. 2. Some pencils are pens. 3. All pencils are pens. 4. All books are pens.",
+  "options": {
+   "A": "Only (1) and (3)",
+   "B": "Only (2) and (4)",
+   "C": "All the four",
+   "D": "None of the four",
+   "E": "Only (1)"
+  },
+  "key": {
+   "label": "D",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.8",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 8,
+  "kind": "syllogism",
+  "stem": "Statements: All the goats are tigers. All the tigers are lions. Conclusions: 1. All the goats are     lions.2. All the lions are goats. 3. Some lions are goats. 4. Some tigers are goats.",
+  "options": {
+   "A": "All the four",
+   "B": "Only (1), (2) and (3)",
+   "C": "Only (1), (3) and (4)",
+   "D": "Only (2), (3) and (4)"
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 3, 4] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.9",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 9,
+  "kind": "syllogism",
+  "stem": "Statements: All the books are pencils. No pencil is eraser. Conclusions: 1. All the pencils are books. 2. Some erasers are books.  3. No book is eraser. 4. Some books are erasers.",
+  "options": {
+   "A": "Only (3)",
+   "B": "Only (1) and (3)",
+   "C": "Only (1) and (2)",
+   "D": "Only (2) and (3)",
+   "E": "Only (3) and (4)"
+  },
+  "key": {
+   "label": "A",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [3] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.II.10",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "II",
+  "number": 10,
+  "kind": "syllogism",
+  "stem": "Statements: All the research scholars are psychologists. Some psychologists are scientists. Conclusions: 1. All the research scholars are scientists. 2. Some research scholars are scientists. 3. Some scientists are psychologists.4. Some psychologists are research scholars.",
+  "options": {
+   "A": "Only (3) and (4)",
+   "B": "None of the four",
+   "C": "All the four",
+   "D": "Only (3)",
+   "E": "Only (2) and (4)"
+  },
+  "key": {
+   "label": "A",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [3, 4] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.III.1",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "III",
+  "number": 1,
+  "kind": "syllogism",
+  "stem": "Statements: All machines are bad. Some bad are globe. All globes are round. Conclusions: I. Some machines are round. II. No machine is round.",
+  "options": {
+   "A": "if only conclusion I is true.",
+   "B": "if only conclusion II is true.",
+   "C": "if either conclusion I or conclusion II is true.",
+   "D": "if neither conclusion I nor conclusion II is true"
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions none follow (either-or pair)",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.III.2",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "III",
+  "number": 2,
+  "kind": "syllogism",
+  "stem": "Statements: All cotton are jute. All jute are brown. No brown is red. Conclusions: I. All brown are cotton. II. Some jute are cotton",
+  "options": {
+   "A": "if only conclusion I is true.",
+   "B": "if only conclusion II is true.",
+   "C": "if either conclusion I or conclusion II is true.",
+   "D": "if neither conclusion I nor conclusion II is true"
+  },
+  "key": {
+   "label": "B",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [2] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v5.III.3",
+  "section": "verbal",
+  "topic": "Syllogisms",
+  "module": 5,
+  "part": "III",
+  "number": 3,
+  "kind": "syllogism",
+  "stem": "Statements: Some blue are black. Some black are grey. All grey are red. All red are pink. Conclusions: I. Some red are black. II. Some pink are black. III. Some pink are grey. IV. Some red are blue.",
+  "options": {
+   "A": "Only I & II follow",
+   "B": "Only II & III follow",
+   "C": "Only I, II and III follow",
+   "D": "All follow."
+  },
+  "key": {
+   "label": "C",
+   "basis": "computed",
+   "confidence": "high",
+   "note": "computed: conclusions [1, 2, 3] follow",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.1",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 1,
+  "kind": "mcq",
+  "stem": "Very pleasing to eat",
+  "options": {
+   "A": "Appetising",
+   "B": "Palatable",
+   "C": "Tantalising",
+   "D": "Sumptuous"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "medium",
+   "note": "\"Appetising\" is also close",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.2",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 2,
+  "kind": "mcq",
+  "stem": "Something that relates to everyone in the world",
+  "options": {
+   "A": "General",
+   "B": "Common",
+   "C": "Usual",
+   "D": "Universal"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.3",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 3,
+  "kind": "mcq",
+  "stem": "A style full of words",
+  "options": {
+   "A": "Verbose",
+   "B": "Pedantic",
+   "C": "Rhetorical",
+   "D": "Abundant"
+  },
+  "key": {
+   "label": "A",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.4",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 4,
+  "kind": "mcq",
+  "stem": "One who dabbles in fine arts for the love of it and not for monetary gains",
+  "options": {
+   "A": "Connoisseur",
+   "B": "Amateur",
+   "C": "Professional",
+   "D": "Dilettante"
+  },
+  "key": {
+   "label": "D",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.5",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 5,
+  "kind": "mcq",
+  "stem": "A school boy who cuts classes frequently is a",
+  "options": {
+   "A": "Defeatist",
+   "B": "Sycophant",
+   "C": "Truant",
+   "D": "Martinet"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.6",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 6,
+  "kind": "mcq",
+  "stem": "One who does not marry, especially as a religious obligation",
+  "options": {
+   "A": "Bachelor",
+   "B": "Celibate",
+   "C": "Virgin",
+   "D": "Recluse"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.7",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 7,
+  "kind": "mcq",
+  "stem": "One who is honourably discharged from service",
+  "options": {
+   "A": "Retired",
+   "B": "Emeritus",
+   "C": "Relieved",
+   "D": "Emancipated"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "low",
+   "note": "\"Emeritus\" is the usual answer; \"Relieved\" is the distractor",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.8",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 8,
+  "kind": "mcq",
+  "stem": "The act of violating the sanctity of the church is",
+  "options": {
+   "A": "Blasphemy",
+   "B": "Heresy",
+   "C": "Sacrilege",
+   "D": "Desecration"
+  },
+  "key": {
+   "label": "C",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.9",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 9,
+  "kind": "mcq",
+  "stem": "A name adopted by an author in his writings",
+  "options": {
+   "A": "Nickname",
+   "B": "Pseudonym",
+   "C": "Nomenclature",
+   "D": "Title"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ },
+ {
+  "id": "v11.10",
+  "section": "verbal",
+  "topic": "One-word substitutes",
+  "module": 11,
+  "part": "",
+  "number": 10,
+  "kind": "mcq",
+  "stem": "The absence of law and order",
+  "options": {
+   "A": "Rebellion",
+   "B": "Anarchy",
+   "C": "Mutiny",
+   "D": "Revolt"
+  },
+  "key": {
+   "label": "B",
+   "basis": "model_draft",
+   "confidence": "high",
+   "note": "",
+   "status": "unverified"
+  },
+  "servable": false
+ }
+]
