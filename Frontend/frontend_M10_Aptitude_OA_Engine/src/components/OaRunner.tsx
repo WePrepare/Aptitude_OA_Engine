@@ -1,0 +1,171 @@
+/**
+ * /oa/attempt/:attemptId — the section itself. The server owns the clock and the order; this screen shows a countdown
+ * from the end time the server gave, asks for one question at a time, and locks each answer in.
+ */
+
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { Button, Card, ErrorNote, Spinner, detailOf } from "@ai/core";
+
+import { m10Keys, useAbandon, useAnswer, useAttemptState, useStartSection, useSubmitSection } from "../api";
+import { formatClock, useCountdown } from "../countdown";
+
+export function OaRunner() {
+  const { attemptId = "" } = useParams();
+  const go = useNavigate();
+  const qc = useQueryClient();
+  const state = useAttemptState(attemptId);
+  const start = useStartSection(attemptId);
+  const answer = useAnswer(attemptId);
+  const submit = useSubmitSection(attemptId);
+  const abandon = useAbandon(attemptId);
+  const [picked, setPicked] = useState<string | null>(null);
+
+  const section = state.data?.sections[0];
+  const left = useCountdown(section?.status === "running" ? section.remaining_ms : null, state.dataUpdatedAt);
+  const qid = section?.next_question?.id;
+
+  // A new question starts with nothing chosen.
+  useEffect(() => setPicked(null), [qid]);
+
+  // The server submits at the end; when our clock reaches zero, ask it where things stand, then go to the result.
+  useEffect(() => {
+    if (left === 0) void qc.invalidateQueries({ queryKey: m10Keys.state(attemptId) });
+  }, [left, qc, attemptId]);
+
+  // Resync with the server every 15 seconds while the section runs (plan 6.4).
+  useEffect(() => {
+    if (section?.status !== "running") return;
+    const id = window.setInterval(() => void qc.invalidateQueries({ queryKey: m10Keys.state(attemptId) }), 15_000);
+    return () => window.clearInterval(id);
+  }, [section?.status, qc, attemptId]);
+
+  useEffect(() => {
+    if (section?.status === "submitted") go(`/oa/attempt/${attemptId}/result`, { replace: true });
+  }, [section?.status, go, attemptId]);
+
+  if (state.isLoading) return <div className="p-8"><Spinner label="Loading" /></div>;
+  if (state.isError || !section) {
+    return (
+      <div className="mx-auto max-w-3xl p-8">
+        <ErrorNote message="This attempt could not be found." detail={state.error ? detailOf(state.error, "Something went wrong. Please try again.") : undefined} />
+      </div>
+    );
+  }
+
+  const busy = answer.isPending || submit.isPending || abandon.isPending;
+  const error = answer.error ?? submit.error ?? start.error ?? abandon.error;
+
+  if (section.status === "not_started") {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-6 py-8">
+        <Card title={section.name} eyebrow={state.data?.pattern}>
+          <p className="text-ink">
+            {section.total} questions in {Math.round(section.duration_s / 60)} minutes. The clock starts when you press the button.
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
+            <li>One question at a time, in order. A locked answer cannot be changed and you cannot go back.</li>
+            <li>You may leave a question blank; that costs nothing.</li>
+            <li>When time runs out, the section is submitted for you.</li>
+          </ul>
+          <div className="mt-4 flex gap-3">
+            <Button onClick={() => start.mutate(0)} disabled={start.isPending}>{start.isPending ? "Starting" : "Start the clock"}</Button>
+            <Button variant="ghost" onClick={() => go("/oa")}>Not now</Button>
+          </div>
+          {error && <p role="alert" className="mt-3 text-sm text-red-700">{detailOf(error, "Something went wrong. Please try again.")}</p>}
+        </Card>
+      </div>
+    );
+  }
+
+  const q = section.next_question;
+  const number = section.answered + 1;
+  const low = left !== null && left <= 60_000;
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-6 py-6">
+      <div className="mb-4 flex items-center justify-between">
+        <p className="text-sm text-ink-soft">
+          {section.name} · Question {Math.min(number, section.total)} of {section.total}
+        </p>
+        <p
+          className={`font-mono text-xl ${low ? "text-red-700" : "text-ink"}`}
+          role="timer"
+          aria-label={left === null ? "Time left" : `Time left ${formatClock(left)}`}
+        >
+          {left === null ? "" : formatClock(left)}
+        </p>
+      </div>
+
+      {section.notice && <p className="mb-4 rounded border border-line bg-surface-2 p-3 text-sm text-ink-soft">{section.notice}</p>}
+      {section.shortened_from && (
+        <p className="mb-4 text-sm text-ink-soft">
+          This section has {section.total} questions, not the usual {section.shortened_from}, because that is all the reviewed
+          questions there are for now.
+        </p>
+      )}
+
+      {q ? (
+        <Card>
+          <fieldset>
+            <legend className="mb-4 text-lg text-ink">{q.stem}</legend>
+            <div className="space-y-2">
+              {Object.entries(q.options).map(([letter, text]) => (
+                <label
+                  key={letter}
+                  className={`flex cursor-pointer items-start gap-3 rounded border p-3 ${picked === letter ? "border-brand bg-surface-2" : "border-line"}`}
+                >
+                  <input
+                    type="radio"
+                    name={`q-${q.id}`}
+                    value={letter}
+                    checked={picked === letter}
+                    onChange={() => setPicked(letter)}
+                    className="mt-1"
+                  />
+                  <span className="text-ink">
+                    <strong className="mr-2">{letter}.</strong>
+                    {text}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button
+              disabled={busy || picked === null}
+              onClick={() => answer.mutate({ section: 0, item_id: q.id, chosen: picked })}
+            >
+              Lock in answer
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={() => answer.mutate({ section: 0, item_id: q.id, chosen: null })}>
+              Leave blank
+            </Button>
+          </div>
+          {error && <p role="alert" className="mt-3 text-sm text-red-700">{detailOf(error, "Something went wrong. Please try again.")}</p>}
+        </Card>
+      ) : (
+        <Card title="That was the last question">
+          <p className="text-ink">Submit the section to see your score and the answers.</p>
+        </Card>
+      )}
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button variant="secondary" disabled={busy} onClick={() => submit.mutate(0)}>
+          Finish section now
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm("Leave this section? You will still see how you did on what you answered.")) abandon.mutate();
+          }}
+        >
+          Leave
+        </Button>
+      </div>
+    </div>
+  );
+}

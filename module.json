@@ -1,0 +1,43 @@
+{
+  "module": "M10",
+  "name": "Aptitude / OA Engine",
+  "spec": "plan_in_depth/M10_Aptitude_OA_Engine.md",
+  "repo": "https://github.com/MNEMOS-PREP/Aptitude_OA_Engine",
+  "owner": "E1",
+  "phase": "2",
+  "ports": { "backend": 8110, "frontend": 5210 },
+  "core": { "repo": "https://github.com/MNEMOS-PREP/Platform_Core", "version": "v0.43.1" },
+  "depends_on": [
+    {
+      "module": "M04",
+      "name": "Skill Graph & MNEMOS Memory",
+      "repo": "https://github.com/MNEMOS-PREP/Memory",
+      "reason": "where a section's results would be written as skill observations",
+      "on_missing": "Practice still works and is scored; results are not added to your skill profile until the skill graph is back.",
+      "base_url": "http://127.0.0.1:8104",
+      "health_path": "/health",
+      "required": false
+    },
+    {
+      "module": "M05",
+      "name": "Question Intelligence",
+      "repo": "https://github.com/MNEMOS-PREP/Question_Intelligence",
+      "reason": "the shared question bank, once aptitude questions live there",
+      "on_missing": "Practice uses this module's own reviewed questions.",
+      "base_url": "http://127.0.0.1:8105",
+      "health_path": "/health",
+      "required": false
+    },
+    {
+      "module": "M15",
+      "name": "Company Guider",
+      "repo": "https://github.com/MNEMOS-PREP/Company_Guider",
+      "reason": "company test patterns and the cutoffs students reported",
+      "on_missing": "Only the general practice pattern is offered, without company cutoffs.",
+      "base_url": "http://127.0.0.1:8115",
+      "health_path": "/health",
+      "required": false
+    }
+  ],
+  "feeds": []
+}

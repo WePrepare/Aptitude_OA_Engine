@@ -1,0 +1,23 @@
+[
+ {"id": "sample.1", "topic": "Sample question", "stem": "She ___ to school every day.",
+  "options": {"A": "go", "B": "goes", "C": "going", "D": "gone"}, "key": "B"},
+ {"id": "sample.2", "topic": "Sample question", "stem": "Neither of the answers ___ correct.",
+  "options": {"A": "are", "B": "were", "C": "is", "D": "be"}, "key": "C"},
+ {"id": "sample.3", "topic": "Sample question", "stem": "He has lived here ___ 2015.",
+  "options": {"A": "for", "B": "since", "C": "from", "D": "during"}, "key": "B"},
+ {"id": "sample.4", "topic": "Sample question", "stem": "Choose the correctly spelt word.",
+  "options": {"A": "Recieve", "B": "Receive", "C": "Receeve", "D": "Receve"}, "key": "B"},
+ {"id": "sample.5", "topic": "Sample question", "stem": "The opposite of 'ancient' is",
+  "options": {"A": "old", "B": "modern", "C": "historic", "D": "classic"}, "key": "B"},
+ {"id": "sample.6", "topic": "Sample question", "stem": "I look forward to ___ you.",
+  "options": {"A": "see", "B": "seeing", "C": "saw", "D": "seen"}, "key": "B"},
+ {"id": "sample.7", "topic": "Sample question", "stem": "She is good ___ mathematics.",
+  "options": {"A": "in", "B": "at", "C": "on", "D": "for"}, "key": "B"},
+ {"id": "sample.8", "topic": "Sample question", "stem": "Which sentence is correct?",
+  "options": {"A": "Me and him went to the match.", "B": "He and I went to the match.",
+              "C": "Him and I went to the match.", "D": "Me and he went to the match."}, "key": "B"},
+ {"id": "sample.9", "topic": "Sample question", "stem": "One word for 'a person who writes books':",
+  "options": {"A": "Author", "B": "Actor", "C": "Editor", "D": "Reader"}, "key": "A"},
+ {"id": "sample.10", "topic": "Sample question", "stem": "The children ___ playing when it started to rain.",
+  "options": {"A": "was", "B": "is", "C": "were", "D": "be"}, "key": "C"}
+]

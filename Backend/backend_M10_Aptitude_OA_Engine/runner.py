@@ -1,0 +1,261 @@
+"""The attempt flow: create, start a section, answer in order, submit, review. The clock is the server's (plan 6.4).
+
+Rules that live here, not in the screens:
+  - the server sets ``started_at`` and the end; the client only displays a countdown and asks again to resync;
+  - answers go in order and are locked in: no going back, no jumping ahead, no changing one (one-way navigation);
+  - the time a question took is measured here, never reported by the client;
+  - a section the student left running is submitted by the timer, and a refresh resumes with the true time left;
+  - correct answers are shown only after the section has ended, and never inside a question.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from sqlmodel import Session, col, select
+
+from . import bank, config
+from . import scoring as sc
+from . import timing as tm
+from .patterns import PATTERNS, Pattern
+from .tables import M10Attempt, M10Response, M10Section
+
+SAMPLE_NOTICE = ("Some of these are sample questions for trying out the practice. They are not from the real question "
+                 "bank and have not been reviewed, so they say nothing about how you will do in a real test.")
+
+
+class Refused(Exception):
+    """Understood but not doable; the message is for the student and the status is the HTTP one."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status, self.message = status, message
+
+
+def _pattern(attempt: M10Attempt) -> Pattern:
+    return PATTERNS[attempt.pattern_id]
+
+
+def create_attempt(db: Session, candidate_id: str, pattern_id: str) -> M10Attempt:
+    if pattern_id not in PATTERNS:
+        raise Refused(404, "No test pattern with that id.")
+    attempt = M10Attempt(candidate_id=candidate_id, pattern_id=pattern_id)
+    db.add(attempt)
+    db.flush()
+    for i, _ in enumerate(PATTERNS[pattern_id].sections):
+        db.add(M10Section(attempt_id=attempt.id, idx=i))
+    db.commit()
+    db.refresh(attempt)
+    return attempt
+
+
+def sections_of(db: Session, attempt: M10Attempt) -> list[M10Section]:
+    return list(db.exec(select(M10Section).where(M10Section.attempt_id == attempt.id).order_by(col(M10Section.idx))))
+
+
+def _section(db: Session, attempt: M10Attempt, idx: int) -> M10Section:
+    for s in sections_of(db, attempt):
+        if s.idx == idx:
+            return s
+    raise Refused(404, "This test has no such section.")
+
+
+def responses_of(db: Session, attempt: M10Attempt, idx: int) -> list[M10Response]:
+    return list(db.exec(select(M10Response).where(M10Response.attempt_id == attempt.id, M10Response.section_idx == idx)
+                        .order_by(col(M10Response.position))))
+
+
+def _clock(sec: M10Section, pattern: Pattern) -> tm.SectionClock:
+    assert sec.started_at is not None
+    return tm.SectionClock(sec.started_at, pattern.sections[sec.idx].duration_s)
+
+
+def _finalize(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> M10Section:
+    """The timer submits at the end whatever the client is doing (EC-10.3)."""
+    if sec.status == "running" and _clock(sec, _pattern(attempt)).must_auto_submit(now):
+        sec.status, sec.submitted_by = "submitted", "timer"
+        sec.submitted_at = _clock(sec, _pattern(attempt)).ends_at
+        db.add(sec)
+    _close_if_done(db, attempt)
+    db.commit()
+    return sec
+
+
+def _close_if_done(db: Session, attempt: M10Attempt) -> None:
+    if attempt.status == "open" and all(s.status == "submitted" for s in sections_of(db, attempt)):
+        attempt.status = "done"
+        db.add(attempt)
+
+
+def _public(item: dict, index: int) -> dict[str, Any]:
+    return {"index": index, "id": item["id"], "stem": item["stem"], "options": item["options"],
+            "sample": item["sample"]}
+
+
+def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> dict[str, Any]:
+    pattern = _pattern(attempt)
+    spec = pattern.sections[sec.idx]
+    out: dict[str, Any] = {"attempt_id": str(attempt.id), "section": sec.idx, "name": spec.name, "status": sec.status,
+                           "total": len(sec.item_ids) or spec.question_count, "duration_s": spec.duration_s,
+                           "marking": {"correct": spec.marks_correct, "wrong": spec.marks_wrong},
+                           "navigation": pattern.navigation, "answered": 0, "next_question": None,
+                           "ends_at": None, "remaining_ms": None, "shortened_from": sec.shortened_from,
+                           "uses_sample_items": False, "notice": None}
+    if sec.status == "not_started":
+        return out
+    clock = _clock(sec, pattern)
+    answered = responses_of(db, attempt, sec.idx)
+    items = bank.pool()
+    out.update(answered=len(answered), ends_at=clock.ends_at.isoformat(), submitted_by=sec.submitted_by,
+               remaining_ms=clock.remaining_ms(now) if sec.status == "running" else 0)
+    out["uses_sample_items"] = any(items.get(i, {}).get("sample") for i in sec.item_ids)
+    out["notice"] = SAMPLE_NOTICE if out["uses_sample_items"] else None
+    if sec.status == "running" and len(answered) < len(sec.item_ids):
+        n = len(answered)
+        item = items.get(sec.item_ids[n])
+        out["next_question"] = _public(item, n) if item else None
+    return out
+
+
+def start_section(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> dict[str, Any]:
+    sec = _section(db, attempt, idx)
+    sec = _finalize(db, attempt, sec, now)
+    if sec.status == "running":
+        return _view(db, attempt, sec, now)                      # a refresh resumes with the true time left (EC-10.1)
+    if sec.status == "submitted":
+        raise Refused(409, "This section has ended. Sections are locked once you have finished them.")
+    if idx > 0 and _section(db, attempt, idx - 1).status != "submitted":
+        raise Refused(409, "Finish the earlier section first.")
+    pattern = _pattern(attempt)
+    items = bank.pool()
+    ids, short = bank.select(items, pattern, f"{attempt.id}:{idx}")
+    if not ids:
+        raise Refused(409, "There are no verified questions for this section yet, so it cannot start.")
+    sec.status, sec.started_at, sec.item_ids, sec.shortened_from = "running", now, ids, short
+    db.add(sec)
+    db.commit()
+    return _view(db, attempt, sec, now)
+
+
+def state(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
+    """The reconnect view: the server is the record, and it wins over anything the client held (plan 6.5)."""
+    secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
+    return {"attempt_id": str(attempt.id), "pattern_id": attempt.pattern_id,
+            "pattern": PATTERNS[attempt.pattern_id].name, "status": attempt.status,
+            "sections": [_view(db, attempt, s, now) for s in secs]}
+
+
+def record_response(db: Session, attempt: M10Attempt, idx: int, item_id: str, chosen: str | None,
+                    now: datetime) -> tuple[dict[str, Any], bool]:
+    """Returns (view, created). Answering a question already answered is a no-op: the first answer is locked in."""
+    sec = _section(db, attempt, idx)
+    sec = _finalize(db, attempt, sec, now)
+    if sec.status == "not_started":
+        raise Refused(409, "This section has not started.")
+    mine = responses_of(db, attempt, idx)
+    if item_id in {r.item_id for r in mine}:
+        return _view(db, attempt, sec, now), False
+    # The timer submits at the end, but an answer within the two-second grace still counts (EC-10.14). A section the
+    # student finished themselves, or abandoned, is closed for good.
+    closed = sec.status == "submitted" and sec.submitted_by != "timer"
+    if closed or not _clock(sec, _pattern(attempt)).accepts_response(now):
+        raise Refused(409, "Time is up for this section, so this answer was not counted.")   # EC-10.14
+    if item_id not in sec.item_ids:
+        raise Refused(404, "That question is not in this section.")
+    if sec.item_ids[len(mine)] != item_id:
+        raise Refused(409, "Questions are answered in order, and you cannot go back or jump ahead.")
+    items = bank.pool()
+    if chosen is not None:
+        chosen = chosen.strip().upper()
+        if chosen not in items.get(item_id, {}).get("options", {}):
+            raise Refused(422, "That is not one of this question's options.")
+    started = mine[-1].answered_at if mine else sec.started_at
+    spent = max(int((now - tm.aware(started)).total_seconds() * 1000), 0)    # type: ignore[arg-type]
+    db.add(M10Response(attempt_id=attempt.id, section_idx=idx, item_id=item_id, position=len(mine), chosen=chosen,
+                       time_spent_ms=spent, answered_at=now))
+    db.commit()
+    return _view(db, attempt, sec, now), True
+
+
+def submit_section(db: Session, attempt: M10Attempt, idx: int, now: datetime, by: str = "student") -> dict[str, Any]:
+    sec = _finalize(db, attempt, _section(db, attempt, idx), now)
+    if sec.status == "running":
+        sec.status, sec.submitted_by, sec.submitted_at = "submitted", by, now
+        db.add(sec)
+        _close_if_done(db, attempt)
+        db.commit()
+    elif sec.status == "not_started":
+        raise Refused(409, "This section has not started.")
+    return _view(db, attempt, sec, now)
+
+
+def abandon(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
+    """Leaving still produces the analysis: a student who quits at question 8 still learns why (plan 2.2)."""
+    for sec in sections_of(db, attempt):
+        _finalize(db, attempt, sec, now)
+        if sec.status == "running":
+            sec.status, sec.submitted_by, sec.submitted_at = "submitted", "abandoned", now
+            db.add(sec)
+        elif sec.status == "not_started":
+            sec.status, sec.submitted_by = "submitted", "abandoned"
+            db.add(sec)
+    attempt.status = "abandoned"
+    db.add(attempt)
+    db.commit()
+    return state(db, attempt, now)
+
+
+def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
+    pattern = _pattern(attempt)
+    shown = bank.everything()
+    banned = bank.quarantined()
+    keys = {i: it["key"] for i, it in bank.pool().items()}          # only servable keys decide marks
+    secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
+    if not any(s.status == "submitted" for s in secs):
+        raise Refused(409, "The answers are shown once a section has ended.")
+    out_sections, sample_used = [], False
+    for sec in secs:
+        if sec.status != "submitted" or not sec.item_ids:
+            continue
+        spec = pattern.sections[sec.idx]
+        given = {r.item_id: r for r in responses_of(db, attempt, sec.idx)}
+        responses = [sc.Response(i, given[i].chosen if i in given else None,
+                                 given[i].time_spent_ms if i in given else None) for i in sec.item_ids]
+        # What was served is what is scored: a section shortened to fewer questions is marked out of those.
+        scored_spec = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct,
+                                     spec.marks_wrong, spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
+        score = sc.score_section(scored_spec, responses, keys, banned)
+        elig = sc.skill_graph_eligibility(score, responses)
+        qs = []
+        for n, i in enumerate(sec.item_ids):
+            it, r = shown.get(i), given.get(i)
+            sample_used = sample_used or bool(it and it["sample"])
+            held = i in banned                                      # pulled for review: no key is shown, none counted
+            qs.append({"index": n, "id": i, "stem": it["stem"] if it else None, "options": it["options"] if it else {},
+                       "chosen": r.chosen if r else None, "answered": r is not None,
+                       "correct_key": None if held or not it else it["key"], "under_review": held,
+                       "correct": (None if held or not it or not r or r.chosen is None else r.chosen == it["key"]),
+                       "time_spent_ms": r.time_spent_ms if r else None, "sample": bool(it and it["sample"])})
+        out_sections.append({
+            "section": sec.idx, "name": spec.name, "submitted_by": sec.submitted_by,
+            "shortened_from": sec.shortened_from,
+            "score": {"marks": score.marks, "max_marks": score.max_marks, "correct": score.correct,
+                      "wrong": score.wrong, "skipped": score.skipped, "percent": score.percent,
+                      "recorded": score.recorded, "not_recorded_reason": score.not_recorded_reason,
+                      "notes": list(score.notes), "cleared_cutoff": score.cleared_cutoff},
+            "median_time_ms": sc.median_time_ms(responses), "questions": qs,
+            "skill_graph": {"written": False, "eligible": elig.skill_graph, "reasons": list(elig.reasons),
+                            "note": "Results are not yet written to your skill profile."},
+        })
+    return {"attempt_id": str(attempt.id), "pattern": pattern.name, "status": attempt.status,
+            "sections": out_sections, "uses_sample_items": sample_used,
+            "notice": SAMPLE_NOTICE if sample_used else None,
+            "allow_sample": config.ALLOW_SAMPLE, "source_note": pattern.source_note}
+
+
+def attempts_of(db: Session, candidate_id: str, limit: int = 10) -> list[dict[str, Any]]:
+    rows = db.exec(select(M10Attempt).where(M10Attempt.candidate_id == candidate_id)
+                   .order_by(col(M10Attempt.created_at).desc()).limit(limit)).all()
+    return [{"attempt_id": str(a.id), "pattern": PATTERNS[a.pattern_id].name, "status": a.status,
+             "created_at": tm.aware(a.created_at).isoformat()} for a in rows]
+
