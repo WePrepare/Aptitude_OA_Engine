@@ -8,3 +8,6 @@ dist/
 *.db
 *.db-shm
 *.db-wal
+
+# launch.ps1's PID files
+.run/
