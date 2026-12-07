@@ -95,7 +95,7 @@ def _close_if_done(db: Session, attempt: M10Attempt) -> None:
 
 def _public(item: dict, index: int) -> dict[str, Any]:
     return {"index": index, "id": item["id"], "stem": item["stem"], "options": item["options"],
-            "sample": item["sample"], "draft": item.get("draft", False)}
+            "sample": item["sample"], "draft": item.get("draft", False), "data": item.get("data")}
 
 
 def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> dict[str, Any]:
@@ -111,7 +111,7 @@ def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> d
         return out
     clock = _clock(sec, pattern)
     answered = responses_of(db, attempt, sec.idx)
-    items = bank.pool()
+    items = bank.items_for(sec.item_ids)
     out.update(answered=len(answered), ends_at=clock.ends_at.isoformat(), submitted_by=sec.submitted_by,
                remaining_ms=clock.remaining_ms(now) if sec.status == "running" else 0)
     out["uses_sample_items"] = any(items.get(i, {}).get("sample") for i in sec.item_ids)
@@ -137,7 +137,7 @@ def start_section(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> 
     lock = bank.lock_state(pattern)
     if lock["locked"]:
         raise Refused(423, lock["reason"])                       # a key was pulled after the attempt began
-    ids, short = bank.select(bank.pool_for(pattern), pattern, f"{attempt.id}:{idx}")
+    ids, short = bank.select_for(pattern, f"{attempt.id}:{idx}")
     if not ids:
         raise Refused(409, "There are no verified questions for this section yet, so it cannot start.")
     sec.status, sec.started_at, sec.item_ids, sec.shortened_from = "running", now, ids, short
@@ -173,7 +173,7 @@ def record_response(db: Session, attempt: M10Attempt, idx: int, item_id: str, ch
         raise Refused(404, "That question is not in this section.")
     if sec.item_ids[len(mine)] != item_id:
         raise Refused(409, "Questions are answered in order, and you cannot go back or jump ahead.")
-    items = bank.pool()
+    items = bank.items_for([item_id])
     if chosen is not None:
         chosen = chosen.strip().upper()
         if chosen not in items.get(item_id, {}).get("options", {}):
@@ -216,9 +216,6 @@ def abandon(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
 
 def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
     pattern = _pattern(attempt)
-    shown = bank.everything()
-    banned = bank.quarantined()
-    keys = {i: it["key"] for i, it in bank.pool().items()}          # only servable keys decide marks
     secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
     if not any(s.status == "submitted" for s in secs):
         raise Refused(409, "The answers are shown once a section has ended.")
@@ -227,6 +224,8 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
         if sec.status != "submitted" or not sec.item_ids:
             continue
         spec = pattern.sections[sec.idx]
+        shown, banned = bank.shown_for(sec.item_ids), bank.banned_among(sec.item_ids)
+        keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}   # only servable keys decide marks
         given = {r.item_id: r for r in responses_of(db, attempt, sec.idx)}
         responses = [sc.Response(i, given[i].chosen if i in given else None,
                                  given[i].time_spent_ms if i in given else None) for i in sec.item_ids]
@@ -250,7 +249,10 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                        "correct_key": None if held or not it else it["key"], "under_review": held,
                        "correct": (None if held or not it or not r or r.chosen is None else r.chosen == it["key"]),
                        "time_spent_ms": r.time_spent_ms if r else None, "sample": bool(it and it["sample"]),
-                       "draft": bool(it and it.get("draft"))})
+                       "draft": bool(it and it.get("draft")), "topic": it["topic"] if it else None,
+                       "data": it.get("data") if it else None,
+                       "explanation": None if held or not it else it.get("explanation"),
+                       "mistake": (None if held or not it or not r else it.get("traps", {}).get(r.chosen))})
         out_sections.append({
             "section": sec.idx, "name": spec.name, "submitted_by": sec.submitted_by,
             "shortened_from": sec.shortened_from,

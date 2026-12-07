@@ -51,13 +51,12 @@ def run_section(client, pattern, clock, right=True):
     assert a.status_code == 201, a.text
     aid = a.json()["attempt_id"]
     view = client.post(f"/v1/oa/attempts/{aid}/sections/0/start", headers=student()).json()
-    pool = bank.pool_for(PATTERNS[pattern])
     first, seconds = view, 0
     while view["next_question"]:
         q = view["next_question"]
         seconds += 5
         clock["t"] = T0 + timedelta(seconds=seconds)
-        letter = pool[q["id"]]["key"] if right else None
+        letter = bank.items_for([q["id"]])[q["id"]]["key"] if right else None
         view = client.post(f"/v1/oa/attempts/{aid}/responses", headers=student(),
                            json={"section": 0, "item_id": q["id"], "chosen": letter}).json()
     client.post(f"/v1/oa/attempts/{aid}/sections/0/submit", headers=student())
@@ -65,12 +64,11 @@ def run_section(client, pattern, clock, right=True):
 
 
 # ---- what the committed data makes usable ----------------------------------------------------------------------------
-def test_with_the_real_bank_verbal_and_logical_are_open_and_quant_and_di_stay_locked(client, real):
+def test_with_the_real_bank_every_area_is_open(client, real):
     got = listing(client)
     assert got["verbal_practice"]["locked"] is False and got["verbal_practice"]["ready"] >= 10
     assert got["logical_practice"]["locked"] is False and got["logical_practice"]["ready"] >= 10
-    assert got["quant"]["locked"] is True and got["di"]["locked"] is True
-    assert "Not built yet" in got["quant"]["locked_reason"] and "Not built yet" in got["di"]["locked_reason"]
+    assert got["quant_practice"]["locked"] is False and got["di_practice"]["locked"] is False
 
 
 def test_each_area_serves_only_its_own_questions(real):

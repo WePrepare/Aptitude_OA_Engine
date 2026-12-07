@@ -98,14 +98,12 @@ def wrong(q):
 # ---- patterns, and who may ask ---------------------------------------------------------------------------------------
 def test_the_aptitude_page_lists_every_area_and_what_is_locked_and_why(client, data):
     got = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
-    # Areas with data first, then the ones with none yet, then the sample try-out.
-    assert list(got) == ["verbal_practice", "logical_practice", "quant", "di", "sample_try"]
-    for area in ("verbal_practice", "logical_practice"):                         # no data in this test folder: locked
-        assert got[area]["locked"] is True and got[area]["ready"] == 0 and got[area]["needed"] == 10
-        assert "0 of 10 ready" in got[area]["locked_reason"]
-    for area in ("quant", "di"):
-        assert got[area]["locked"] is True and got[area]["built"] is False and got[area]["sections"] == []
-        assert "Not built yet" in got[area]["locked_reason"]
+    assert list(got) == ["verbal_practice", "logical_practice", "quant_practice", "di_practice", "sample_try"]
+    verbal = got["verbal_practice"]                                       # no data in this test folder: locked
+    assert verbal["locked"] is True and verbal["ready"] == 0 and verbal["needed"] == 10
+    assert "0 of 10 ready" in verbal["locked_reason"]
+    for area in ("logical_practice", "quant_practice", "di_practice"):    # these are made in code
+        assert got[area]["locked"] is False
     sample = got["sample_try"]
     assert sample["locked"] is False and "not from the real question bank" in sample["source_note"]
 
@@ -315,7 +313,7 @@ def test_verbal_is_locked_with_nothing_reviewed_and_cannot_be_started_even_with_
 
 
 @pytest.mark.gate
-def test_unbuilt_areas_cannot_be_started_at_all(client, data):
+def test_an_area_name_is_not_a_pattern_that_can_be_started(client, data):
     for area in ("quant", "logical", "di"):
         assert try_start(client, area).status_code == 404                            # there is no pattern to start
 
