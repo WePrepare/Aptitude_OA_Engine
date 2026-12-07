@@ -1,5 +1,35 @@
 /** M10 — Aptitude / OA Engine · shapes the backend returns. No answer key is ever in a question. */
 
+export interface DataSet {
+  title: string;
+  unit: string;
+  chart: "bar" | "pie";
+  columns: string[];
+  rows: (string | number)[][];
+}
+
+export interface Insight {
+  time: { spent_ms: number; allowed_ms: number; on_wrong_ms: number; median_ms: number | null; unreached: number };
+  time_sinks: number[];
+  counterfactual: { recovered_ms: number; extra_questions: number; marks: number; expected_marks: number } | null;
+  skip_calls: { index: number; call: "good_solve" | "should_skip" | "good_skip" | "bad_skip" }[];
+  topics: {
+    topic: string;
+    right: number;
+    answered: number;
+    median_ms: number | null;
+    quadrant: "fast_right" | "slow_right" | "fast_wrong" | "slow_wrong";
+  }[];
+  guessing: { blind_ev: number; one_ruled_out_ev: number; advice: string };
+}
+
+export interface Percentile {
+  value: number;
+  basis: "cohort" | "estimate";
+  n: number;
+  note: string;
+}
+
 export interface Question {
   index: number;
   id: string;
@@ -8,6 +38,8 @@ export interface Question {
   sample: boolean;
   /** The answer key for this question was drafted and has not been reviewed by a person yet. */
   draft: boolean;
+  /** The figures the question is about, for data interpretation. */
+  data: DataSet | null;
 }
 
 export interface SectionView {
@@ -47,7 +79,7 @@ export interface Pattern {
   built: boolean;
   locked: boolean;
   locked_reason: string | null;
-  /** Reviewed questions ready, and how many a full section needs. */
+  /** Questions ready, and how many a full section needs. */
   ready: number;
   needed: number;
   /** Some of its answer keys are drafts a person has not reviewed yet. */
@@ -85,6 +117,12 @@ export interface ReviewQuestion {
   time_spent_ms: number | null;
   sample: boolean;
   draft: boolean;
+  topic: string | null;
+  data: DataSet | null;
+  /** How the right answer is reached, for questions made in code. */
+  explanation: string | null;
+  /** The slip that leads to the option the student chose. */
+  mistake: string | null;
 }
 
 export interface SectionAnalysis {
@@ -105,6 +143,8 @@ export interface SectionAnalysis {
     cleared_cutoff: boolean | null;
   };
   median_time_ms: number | null;
+  insight: Insight;
+  percentile: Percentile | null;
   questions: ReviewQuestion[];
   skill_graph: { written: boolean; eligible: boolean; reasons: string[]; note: string };
 }

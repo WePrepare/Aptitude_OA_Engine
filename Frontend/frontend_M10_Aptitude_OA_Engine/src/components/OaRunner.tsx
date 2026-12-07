@@ -11,6 +11,7 @@ import { Button, Card, ErrorNote, Spinner, detailOf } from "@ai/core";
 
 import { m10Keys, useAbandon, useAnswer, useAttemptState, useStartSection, useSubmitSection } from "../api";
 import { formatClock, useCountdown } from "../countdown";
+import { DataBlock } from "./DataBlock";
 
 export function OaRunner() {
   const { attemptId = "" } = useParams();
@@ -109,6 +110,7 @@ export function OaRunner() {
 
       {q ? (
         <Card>
+          {q.data && <DataBlock data={q.data} />}
           <fieldset>
             <legend className="mb-4 text-lg text-ink">
               {q.stem}

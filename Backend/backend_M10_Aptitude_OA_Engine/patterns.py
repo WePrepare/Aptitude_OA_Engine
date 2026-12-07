@@ -2,8 +2,8 @@
 reports; none is invented here.
 
 Aptitude is one section of the site with several areas (plan 6.1): quantitative, logical, data interpretation, verbal.
-An area is LOCKED until it has enough servable questions to run a full section, so it unlocks by itself as content
-arrives. Only an area with data is usable; one with none is listed as not built, so a student can see what is coming.
+An area is LOCKED until it can run a full section: from the bank's servable questions, from the generator
+(``generate/``), or both.
 """
 from __future__ import annotations
 
@@ -16,19 +16,12 @@ from .scoring import SectionSpec
 class Pattern:
     id: str
     name: str
-    area: str                       # verbal | logical | sample
-    source: str                     # bank: verified questions only | sample: labelled sample questions only
+    area: str                       # verbal | quant | logical | di | sample
+    source: str                     # bank | generated | mixed (both) | sample: labelled sample questions only
     sections: tuple[SectionSpec, ...]
     source_note: str
     navigation: str = "one_way"
 
-
-@dataclass(frozen=True)
-class Area:
-    """An aptitude area with nothing to practise yet. Shown, locked, so the page reads as the whole aptitude section."""
-    id: str
-    name: str
-    blurb: str
 
 
 PATTERNS: dict[str, Pattern] = {
@@ -45,10 +38,32 @@ PATTERNS: dict[str, Pattern] = {
         id="logical_practice",
         name="Logical reasoning",
         area="logical",
-        source="bank",
+        source="mixed",
         sections=(SectionSpec("Logical Reasoning", question_count=10, duration_s=600, marks_correct=1,
                               marks_wrong=0.0),),
-        source_note="Syllogisms: which conclusions follow from the statements. One mark for each right answer, nothing "
+        source_note="Syllogisms, seating, ranking, relations, directions and number series. One mark for "
+                    "each right answer, nothing taken off for a wrong one or a blank.",
+    ),
+    "quant_practice": Pattern(
+        id="quant_practice",
+        name="Quantitative ability",
+        area="quant",
+        source="generated",
+        sections=(SectionSpec("Quantitative Ability", question_count=10, duration_s=600, marks_correct=1,
+                              marks_wrong=0.0),),
+        source_note="Percentages, ratios, time and work, speed, counting and more, with new numbers each time. "
+                    "One mark for each right answer, nothing "
+                    "taken off for a wrong one or a blank.",
+    ),
+    "di_practice": Pattern(
+        id="di_practice",
+        name="Data interpretation",
+        area="di",
+        source="generated",
+        sections=(SectionSpec("Data Interpretation", question_count=10, duration_s=600, marks_correct=1,
+                              marks_wrong=0.0),),
+        source_note="Two sets of made-up figures, each with a chart, a table and five questions. "
+                    "One mark for each right answer, nothing "
                     "taken off for a wrong one or a blank.",
     ),
     "sample_try": Pattern(
@@ -61,9 +76,3 @@ PATTERNS: dict[str, Pattern] = {
                     "real question bank and say nothing about how you would do in a real test.",
     ),
 }
-
-#: Areas the plan lists that have no questions yet. Listed in the order a student would expect them.
-UNBUILT: tuple[Area, ...] = (
-    Area("quant", "Quantitative ability", "Numbers, percentages, time and work, speed and distance."),
-    Area("di", "Data interpretation", "Tables and charts, with questions on them."),
-)

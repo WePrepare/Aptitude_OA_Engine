@@ -24,7 +24,7 @@ from sqlmodel import Session
 
 from . import bank, db, runner
 from .access import enforce_access
-from .patterns import PATTERNS, UNBUILT
+from .patterns import PATTERNS
 from .tables import M10Attempt
 
 router = APIRouter(prefix="/v1/oa", tags=["oa"], dependencies=[Depends(enforce_access)])
@@ -70,8 +70,8 @@ def _call(fn, *args) -> Any:
 
 @router.get("/patterns")
 def patterns() -> list[dict]:
-    """Everything on the Aptitude page, in the order shown: the real areas, the ones not built yet (always locked), then
-    the sample try-out. A locked entry says why, so the page never looks broken."""
+    """Everything on the Aptitude page, in the order shown: the areas, then the sample try-out. A locked entry says why,
+    so the page never looks broken."""
     out: list[dict] = []
     for p in PATTERNS.values():
         lock = bank.lock_state(p)
@@ -83,12 +83,7 @@ def patterns() -> list[dict]:
                                   "cutoff_pct": s.cutoff_pct,
                                   "cutoff_source": s.cutoff_source if s.cutoff_pct else None}
                                  for s in p.sections]})
-    unbuilt = [{"id": a.id, "name": a.name, "area": a.id, "built": False, "source_note": a.blurb,
-                "navigation": "one_way", "locked": True,
-                "locked_reason": "Not built yet: there are no questions for this area.",
-                "ready": 0, "needed": 0, "draft_keys": False, "sections": []} for a in UNBUILT]
-    real = [p for p in out if p["area"] != "sample"]
-    return real + unbuilt + [p for p in out if p["area"] == "sample"]
+    return out
 
 
 @router.get("/candidates/{candidate_id}/attempts")

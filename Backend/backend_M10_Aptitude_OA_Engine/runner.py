@@ -9,12 +9,12 @@ Rules that live here, not in the screens:
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlmodel import Session, col, select
 
-from . import bank, config
+from . import bank, config, insight
 from . import scoring as sc
 from . import timing as tm
 from .patterns import PATTERNS, Pattern
@@ -23,6 +23,9 @@ from .tables import M10Attempt, M10Response, M10Section
 DRAFT_NOTICE = ("Some answers in this section come from answer keys that a person has not reviewed yet. If you think "
                 "one is wrong, trust your own reasoning and tell us. Results from this section are not added to your "
                 "skill profile.")
+HISTORY_ATTEMPTS = 20
+COHORT_WINDOW = timedelta(days=90)
+COHORT_CAP = 500
 SAMPLE_NOTICE = ("Some of these are sample questions for trying out the practice. They are not from the real question "
                  "bank and have not been reviewed, so they say nothing about how you will do in a real test.")
 
@@ -95,7 +98,7 @@ def _close_if_done(db: Session, attempt: M10Attempt) -> None:
 
 def _public(item: dict, index: int) -> dict[str, Any]:
     return {"index": index, "id": item["id"], "stem": item["stem"], "options": item["options"],
-            "sample": item["sample"], "draft": item.get("draft", False)}
+            "sample": item["sample"], "draft": item.get("draft", False), "data": item.get("data")}
 
 
 def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> dict[str, Any]:
@@ -111,7 +114,7 @@ def _view(db: Session, attempt: M10Attempt, sec: M10Section, now: datetime) -> d
         return out
     clock = _clock(sec, pattern)
     answered = responses_of(db, attempt, sec.idx)
-    items = bank.pool()
+    items = bank.items_for(sec.item_ids)
     out.update(answered=len(answered), ends_at=clock.ends_at.isoformat(), submitted_by=sec.submitted_by,
                remaining_ms=clock.remaining_ms(now) if sec.status == "running" else 0)
     out["uses_sample_items"] = any(items.get(i, {}).get("sample") for i in sec.item_ids)
@@ -137,7 +140,7 @@ def start_section(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> 
     lock = bank.lock_state(pattern)
     if lock["locked"]:
         raise Refused(423, lock["reason"])                       # a key was pulled after the attempt began
-    ids, short = bank.select(bank.pool_for(pattern), pattern, f"{attempt.id}:{idx}")
+    ids, short = bank.select_for(pattern, f"{attempt.id}:{idx}")
     if not ids:
         raise Refused(409, "There are no verified questions for this section yet, so it cannot start.")
     sec.status, sec.started_at, sec.item_ids, sec.shortened_from = "running", now, ids, short
@@ -173,7 +176,7 @@ def record_response(db: Session, attempt: M10Attempt, idx: int, item_id: str, ch
         raise Refused(404, "That question is not in this section.")
     if sec.item_ids[len(mine)] != item_id:
         raise Refused(409, "Questions are answered in order, and you cannot go back or jump ahead.")
-    items = bank.pool()
+    items = bank.items_for([item_id])
     if chosen is not None:
         chosen = chosen.strip().upper()
         if chosen not in items.get(item_id, {}).get("options", {}):
@@ -214,22 +217,75 @@ def abandon(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
     return state(db, attempt, now)
 
 
+def _responses(db: Session, attempt: M10Attempt, sec: M10Section) -> list[sc.Response]:
+    """One response for every question served, answered or not, in the order served."""
+    given = {r.item_id: r for r in responses_of(db, attempt, sec.idx)}
+    return [sc.Response(i, given[i].chosen if i in given else None, given[i].time_spent_ms if i in given else None)
+            for i in sec.item_ids]
+
+
+def _history(db: Session, attempt: M10Attempt) -> dict[str, tuple[int, int]]:
+    """topic -> (right, answered) over the student's earlier attempts: ended sections only, so that nothing about a
+    section still running shows through."""
+    earlier = db.exec(select(M10Attempt).where(M10Attempt.candidate_id == attempt.candidate_id,
+                                               M10Attempt.created_at < attempt.created_at)
+                      .order_by(col(M10Attempt.created_at).desc()).limit(HISTORY_ATTEMPTS)).all()
+    out: dict[str, tuple[int, int]] = {}
+    for a in earlier:
+        for sec in sections_of(db, a):
+            if sec.status != "submitted":
+                continue
+            items = bank.items_for(sec.item_ids)
+            for r in responses_of(db, a, sec.idx):
+                item = items.get(r.item_id)
+                if item and r.chosen is not None:
+                    right, total = out.get(item["topic"], (0, 0))
+                    out[item["topic"]] = (right + (r.chosen == item["key"]), total + 1)
+    return out
+
+
+def _cohort(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> list[float]:
+    """Other students' percentages on this section: each one's latest ended attempt in the last 90 days. Empty until
+    there are enough of them to compare with, so nothing is scored for a comparison that cannot be shown."""
+    rows = db.exec(select(M10Attempt).where(M10Attempt.pattern_id == attempt.pattern_id,
+                                            M10Attempt.candidate_id != attempt.candidate_id,
+                                            M10Attempt.status != "open",
+                                            M10Attempt.created_at >= now - COHORT_WINDOW)
+                   .order_by(col(M10Attempt.created_at).desc())).all()
+    latest: dict[str, M10Attempt] = {}
+    for a in rows:
+        latest.setdefault(a.candidate_id, a)
+    if len(latest) < insight.COHORT_MIN:
+        return []
+    out = []
+    for a in list(latest.values())[:COHORT_CAP]:
+        sec = _section(db, a, idx)
+        if not sec.item_ids:
+            continue
+        keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}
+        spec = _pattern(a).sections[idx]
+        scored = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct, spec.marks_wrong)
+        score = sc.score_section(scored, _responses(db, a, sec), keys, bank.banned_among(sec.item_ids))
+        if score.percent is not None:
+            out.append(score.percent)
+    return out
+
+
 def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
     pattern = _pattern(attempt)
-    shown = bank.everything()
-    banned = bank.quarantined()
-    keys = {i: it["key"] for i, it in bank.pool().items()}          # only servable keys decide marks
     secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
     if not any(s.status == "submitted" for s in secs):
         raise Refused(409, "The answers are shown once a section has ended.")
     out_sections, sample_used, draft_used = [], False, False
+    prior = _history(db, attempt)
     for sec in secs:
         if sec.status != "submitted" or not sec.item_ids:
             continue
         spec = pattern.sections[sec.idx]
+        shown, banned = bank.shown_for(sec.item_ids), bank.banned_among(sec.item_ids)
+        keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}   # only servable keys decide marks
         given = {r.item_id: r for r in responses_of(db, attempt, sec.idx)}
-        responses = [sc.Response(i, given[i].chosen if i in given else None,
-                                 given[i].time_spent_ms if i in given else None) for i in sec.item_ids]
+        responses = _responses(db, attempt, sec)
         # What was served is what is scored: a section shortened to fewer questions is marked out of those.
         scored_spec = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct,
                                      spec.marks_wrong, spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
@@ -250,8 +306,20 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                        "correct_key": None if held or not it else it["key"], "under_review": held,
                        "correct": (None if held or not it or not r or r.chosen is None else r.chosen == it["key"]),
                        "time_spent_ms": r.time_spent_ms if r else None, "sample": bool(it and it["sample"]),
-                       "draft": bool(it and it.get("draft"))})
+                       "draft": bool(it and it.get("draft")), "topic": it["topic"] if it else None,
+                       "data": it.get("data") if it else None,
+                       "explanation": None if held or not it else it.get("explanation"),
+                       "mistake": (None if held or not it or not r else it.get("traps", {}).get(r.chosen))})
+        facts = [{"index": x["index"], "topic": x["topic"], "time_ms": x["time_spent_ms"],
+                  "outcome": ("held" if x["under_review"] or x["correct_key"] is None else
+                              "unreached" if not x["answered"] else
+                              "blank" if x["chosen"] is None else "right" if x["correct"] else "wrong")}
+                 for x in qs]
+        standing = None
+        if score.percent is not None and not has_sample:
+            standing = insight.percentile(score.percent, _cohort(db, attempt, sec.idx, now))
         out_sections.append({
+            "insight": insight.analyse(scored_spec, facts, prior), "percentile": standing,
             "section": sec.idx, "name": spec.name, "submitted_by": sec.submitted_by,
             "shortened_from": sec.shortened_from,
             "score": {"marks": score.marks, "max_marks": score.max_marks, "correct": score.correct,

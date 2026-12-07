@@ -1,4 +1,5 @@
-"""The questions a student may be given: verified bank items, and (only while allowed) clearly labelled samples.
+"""The questions a student may be given: verified bank items, questions made in code (``generate/``), and (only while
+allowed) clearly labelled samples.
 
 A real item is servable only when a person has verified its key (``serving.py``). A sample item is a plain test question
 written for trying the flow; it is marked ``sample`` on every response, so it is never mistaken for the real bank.
@@ -7,10 +8,15 @@ from __future__ import annotations
 
 import json
 import random
+from functools import lru_cache
 from pathlib import Path
 
 from . import config, serving
+from .generate import core
 from .patterns import Pattern
+
+#: An id always builds the same question, and nothing here changes an item, so building it once is enough.
+_made = lru_cache(maxsize=20_000)(core.make)
 
 
 def _read(path: Path) -> list[dict]:
@@ -21,7 +27,7 @@ def _read(path: Path) -> list[dict]:
 
 
 def quarantined(data: Path | None = None) -> frozenset[str]:
-    """Item ids pulled pending review (EC-10.8). A plain list of ids in ``quarantine.json``."""
+    """Item ids and generator template ids pulled pending review (EC-10.8): a plain list in ``quarantine.json``."""
     return frozenset(_read((data or config.DATA) / "quarantine.json"))
 
 
@@ -71,6 +77,8 @@ def lock_state(pattern: Pattern, *, data: Path | None = None) -> dict:
     needed = pattern.sections[0].question_count if pattern.source == "sample" else (
         config.UNLOCK_AT or pattern.sections[0].question_count)
     ready = len(pool_for(pattern, data=data))
+    if pattern.source in ("generated", "mixed"):
+        ready += len(core.ids_for(pattern.area, needed, "lock", skip=quarantined(data)))
     if pattern.source == "sample" and not config.ALLOW_SAMPLE:
         return {"locked": True, "ready": 0, "needed": needed, "reason": "Sample questions are switched off.",
                 "draft_keys": False}
@@ -103,4 +111,43 @@ def select(items: dict[str, dict], pattern: Pattern, seed: str) -> tuple[list[st
     rng.shuffle(real)
     rng.shuffle(sample)
     chosen = (real + sample)[:want]
+    return chosen, (want if len(chosen) < want else None)
+
+
+def banned_among(ids: list[str], *, data: Path | None = None) -> frozenset[str]:
+    """Which of these items are pulled, by their own id or by their template's."""
+    pulled = quarantined(data)
+    return frozenset(i for i in ids if i in pulled or core.template_of(i) in pulled)
+
+
+def items_for(ids: list[str], *, data: Path | None = None) -> dict[str, dict]:
+    """The servable items among these ids, bank and generated alike. Keys stay server side."""
+    served = pool(data=data)
+    banned = banned_among(ids, data=data)
+    out = {}
+    for i in ids:
+        item = served.get(i) or (None if i in banned else _made(i))
+        if item:
+            out[i] = item
+    return out
+
+
+def shown_for(ids: list[str], *, data: Path | None = None) -> dict[str, dict]:
+    """Like ``items_for`` but including what was pulled afterwards, so a review can still show the question."""
+    known = everything(data=data)
+    return {i: item for i in ids if (item := known.get(i) or _made(i))}
+
+
+def select_for(pattern: Pattern, seed: str, *, data: Path | None = None) -> tuple[list[str], int | None]:
+    """The ids of one section. A mixed area takes three in ten from the bank and the rest from the generator, and
+    fills from whichever has more if the other runs short."""
+    from_bank, short = select(pool_for(pattern, data=data), pattern, seed)
+    if pattern.source not in ("generated", "mixed"):
+        return from_bank, short
+    want = pattern.sections[0].question_count
+    keep = min(len(from_bank), want * 3 // 10)
+    made = core.ids_for(pattern.area, want - keep, seed, skip=quarantined(data))
+    chosen = from_bank[:want - len(made)] + made
+    if pattern.source == "mixed":                     # a data set's questions stay together, so only a mix is shuffled
+        random.Random(seed).shuffle(chosen)
     return chosen, (want if len(chosen) < want else None)
