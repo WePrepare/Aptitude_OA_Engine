@@ -1,0 +1,160 @@
+"""Where the marks went (spec §6.6–6.8; FR-10.13, 10.14, 10.15). The numbers in these tests are worked by hand."""
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend_M10_Aptitude_OA_Engine import bank, config, insight
+from backend_M10_Aptitude_OA_Engine.app import app
+from backend_M10_Aptitude_OA_Engine.router import get_now
+from backend_M10_Aptitude_OA_Engine.scoring import SectionSpec
+
+NO_PENALTY = SectionSpec("s", question_count=6, duration_s=600, marks_correct=1, marks_wrong=0.0)
+PENALTY = SectionSpec("s", question_count=6, duration_s=600, marks_correct=1, marks_wrong=-0.25)
+
+
+def q(index, topic, outcome, seconds=None):
+    return {"index": index, "topic": topic, "outcome": outcome, "time_ms": None if seconds is None else seconds * 1000}
+
+
+# Median of the four times is 25 s. Question 2 is wrong after eight times that.
+SECTION = [q(0, "A", "right", 20), q(1, "A", "right", 30), q(2, "B", "wrong", 200), q(3, "B", "blank", 10),
+           q(4, "A", "unreached"), q(5, "B", "unreached")]
+
+
+def test_a_time_sink_is_wrong_and_over_two_and_a_half_times_the_median():
+    got = insight.analyse(NO_PENALTY, SECTION, {})
+    assert got["time_sinks"] == [2]
+    assert got["time"] == {"spent_ms": 260_000, "allowed_ms": 600_000, "on_wrong_ms": 200_000, "median_ms": 25_000,
+                           "unreached": 2}
+
+
+def test_the_counterfactual_spends_the_recovered_time_on_what_was_not_reached():
+    # Overall 2 of 3 right gives (2+1)/(3+2) = 0.6. Topic A: (2+0.6)/3 = 0.867. Topic B: (0+0.6)/2 = 0.3.
+    got = insight.analyse(NO_PENALTY, SECTION, {})["counterfactual"]
+    assert got == {"recovered_ms": 200_000, "extra_questions": 2, "marks": 2, "expected_marks": 3.2}
+
+
+def test_skipping_a_time_sink_also_saves_its_penalty():
+    # The questions it buys could be got wrong too: 1.75 + 0.25 + (0.867 - 0.133/4) + (0.3 - 0.7/4) = 2.96.
+    got = insight.analyse(PENALTY, SECTION, {})["counterfactual"]
+    assert got["marks"] == 1.75 and got["expected_marks"] == 3.0
+
+
+def test_each_skip_decision_is_judged():
+    calls = {c["index"]: c["call"] for c in insight.analyse(NO_PENALTY, SECTION, {})["skip_calls"]}
+    assert calls == {0: "good_solve", 2: "should_skip", 3: "good_skip"}
+
+
+def test_a_topic_the_student_has_done_well_before_makes_leaving_it_a_bad_skip():
+    # (0 + 9 + 0.6) / (1 + 10 + 1) = 0.8
+    calls = {c["index"]: c["call"] for c in insight.analyse(NO_PENALTY, SECTION, {"B": (9, 10)})["skip_calls"]}
+    assert calls[3] == "bad_skip"
+
+
+def test_topics_are_placed_by_accuracy_and_speed():
+    got = {t["topic"]: t for t in insight.analyse(NO_PENALTY, SECTION, {})["topics"]}
+    assert got["A"] == {"topic": "A", "right": 2, "answered": 2, "median_ms": 25_000, "quadrant": "fast_right"}
+    assert got["B"]["quadrant"] == "slow_wrong" and got["B"]["answered"] == 1
+
+
+@pytest.mark.parametrize("questions", [
+    [],
+    [q(0, "A", "unreached"), q(1, "A", "unreached")],
+    [q(0, "A", "blank", 5)],
+    [q(0, "A", "held", 5)],
+    [q(0, "A", "wrong", 50)],
+])
+def test_a_thin_section_still_analyses(questions):
+    got = insight.analyse(NO_PENALTY, questions, {})
+    assert got["counterfactual"] is None and got["time_sinks"] == []
+
+
+def test_guessing_advice_follows_the_marking():
+    free = insight.analyse(NO_PENALTY, SECTION, {})["guessing"]
+    assert free["blind_ev"] == 0.25 and "3 blank or not reached" in free["advice"]
+    priced = insight.analyse(PENALTY, SECTION, {})["guessing"]
+    assert priced["blind_ev"] == 0.0625 and priced["one_ruled_out_ev"] == pytest.approx(0.1667)
+    harsh = SectionSpec("s", question_count=6, duration_s=600, marks_correct=1, marks_wrong=-0.5)
+    assert "loses" in insight.analyse(harsh, SECTION, {})["guessing"]["advice"]
+
+
+@pytest.mark.parametrize("cohort", [[], [50.0] * 99])
+def test_under_a_hundred_students_the_percentile_is_an_estimate_and_says_so(cohort):
+    got = insight.percentile(70, cohort)
+    assert got["basis"] == "estimate" and 1 <= got["value"] <= 99
+    assert "not with real students" in got["note"]
+    assert insight.percentile(90, cohort)["value"] > got["value"] > insight.percentile(30, cohort)["value"]
+
+
+def test_from_a_hundred_students_it_is_measured_against_them():
+    got = insight.percentile(70, [50.0] * 60 + [70.0] * 20 + [90.0] * 20)
+    assert got["value"] == 70 and got["basis"] == "cohort" and "100 other students" in got["note"]
+    assert insight.percentile(100, [0.0] * 100)["value"] == 99
+
+
+# ---- through the API ------------------------------------------------------------------------------------------------
+T0 = datetime(2026, 11, 16, 10, 0, 0, tzinfo=UTC)
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    monkeypatch.setattr(config, "ALLOW_SAMPLE", True)
+    monkeypatch.setattr(config, "UNLOCK_AT", None)
+    now = {"t": T0}
+    app.dependency_overrides[get_now] = lambda: now["t"]
+    with TestClient(app) as c:
+        c.now = now
+        yield c
+    app.dependency_overrides.pop(get_now, None)
+
+
+def sit(client, who, answers, pattern="quant_practice"):
+    """Sits one section as `who`; answers(n) says whether question n is answered rightly (True) or left blank."""
+    headers = {"X-Role": "student", "X-Candidate-Id": who}
+    aid = client.post("/v1/oa/attempts", json={"candidate_id": who, "pattern_id": pattern},
+                      headers=headers).json()["attempt_id"]
+    view = client.post(f"/v1/oa/attempts/{aid}/sections/0/start", headers=headers).json()
+    n = 0
+    while view["next_question"]:
+        item_id = view["next_question"]["id"]
+        client.now["t"] += timedelta(seconds=5)
+        chosen = bank.items_for([item_id])[item_id]["key"] if answers(n) else None
+        view = client.post(f"/v1/oa/attempts/{aid}/responses", headers=headers,
+                           json={"section": 0, "item_id": item_id, "chosen": chosen}).json()
+        n += 1
+    client.post(f"/v1/oa/attempts/{aid}/sections/0/submit", headers=headers)
+    return client.get(f"/v1/oa/attempts/{aid}/analysis", headers=headers).json()["sections"][0]
+
+
+def test_a_section_comes_back_with_its_analysis_and_an_estimated_percentile(client):
+    s = sit(client, "insight-one", lambda n: n < 7)
+    assert s["insight"]["topics"] and s["insight"]["time"]["allowed_ms"] == 600_000
+    assert s["percentile"]["basis"] == "estimate"
+
+
+def test_nothing_answered_gets_no_percentile(client):
+    s = sit(client, "insight-two", lambda n: False)
+    assert s["percentile"] is None and s["insight"]["topics"] == []
+
+
+def test_the_sample_try_out_gets_no_percentile(client, tmp_path):
+    from pathlib import Path
+    real = Path(__file__).resolve().parents[2] / "data" / "verbal" / "sample_items.json"
+    (tmp_path / "sample_items.json").write_bytes(real.read_bytes())
+    assert sit(client, "insight-three", lambda n: True, "sample_try")["percentile"] is None
+
+
+def test_earlier_attempts_inform_the_skip_calls(client):
+    sit(client, "insight-four", lambda n: True)
+    s = sit(client, "insight-four", lambda n: n == 0)
+    assert "bad_skip" in {c["call"] for c in s["insight"]["skip_calls"]}
+
+
+def test_enough_other_students_make_it_a_cohort_percentile(client, monkeypatch):
+    monkeypatch.setattr(insight, "COHORT_MIN", 2)
+    sit(client, "cohort-a", lambda n: n < 2, "di_practice")
+    sit(client, "cohort-b", lambda n: n < 4, "di_practice")
+    got = sit(client, "cohort-c", lambda n: True, "di_practice")["percentile"]
+    assert got["basis"] == "cohort" and got["value"] >= 80      # other tests' students are in the cohort too

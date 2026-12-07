@@ -8,11 +8,15 @@ from __future__ import annotations
 
 import json
 import random
+from functools import lru_cache
 from pathlib import Path
 
 from . import config, serving
 from .generate import core
 from .patterns import Pattern
+
+#: An id always builds the same question, and nothing here changes an item, so building it once is enough.
+_made = lru_cache(maxsize=20_000)(core.make)
 
 
 def _read(path: Path) -> list[dict]:
@@ -122,7 +126,7 @@ def items_for(ids: list[str], *, data: Path | None = None) -> dict[str, dict]:
     banned = banned_among(ids, data=data)
     out = {}
     for i in ids:
-        item = served.get(i) or (None if i in banned else core.make(i))
+        item = served.get(i) or (None if i in banned else _made(i))
         if item:
             out[i] = item
     return out
@@ -131,7 +135,7 @@ def items_for(ids: list[str], *, data: Path | None = None) -> dict[str, dict]:
 def shown_for(ids: list[str], *, data: Path | None = None) -> dict[str, dict]:
     """Like ``items_for`` but including what was pulled afterwards, so a review can still show the question."""
     known = everything(data=data)
-    return {i: item for i in ids if (item := known.get(i) or core.make(i))}
+    return {i: item for i in ids if (item := known.get(i) or _made(i))}
 
 
 def select_for(pattern: Pattern, seed: str, *, data: Path | None = None) -> tuple[list[str], int | None]:
