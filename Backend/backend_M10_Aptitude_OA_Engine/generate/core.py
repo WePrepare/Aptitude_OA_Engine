@@ -112,7 +112,8 @@ def _offer(draft: Draft) -> list[tuple[Any, str, str]] | None:
         return None
     candidates = list(draft.wrong)
     if isinstance(draft.answer, (int, Fraction)) and draft.show is not fraction:
-        candidates += [(draft.answer + step, SLIP) for step in (1, -1, 2, 10, -2, 5)]
+        unit = 10 ** max(len(str(int(abs(draft.answer)))) - 2, 0)     # a filler the size of a believable slip
+        candidates += [(draft.answer + step * unit, SLIP) for step in (1, -1, 2, 10, -2, 5)]
     out: list[tuple[Any, str, str]] = []
     for value, mistake in candidates:
         text = draft.show(value)

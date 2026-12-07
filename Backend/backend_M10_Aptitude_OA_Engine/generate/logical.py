@@ -203,7 +203,7 @@ def second_difference(rng):
         f"What comes next in the series {', '.join(map(str, shown))}?",
         answer,
         [(shown[-1] + (shown[-1] - shown[-2]), "repeated the last gap"),
-         (answer + more, "grew the gap twice"), (answer - 1, "a slip in the arithmetic")],
+         (answer + more, "grew the gap twice")],
         f"The gaps grow by {more} each time, so the next term is {answer}.",
         holds, number)]
 

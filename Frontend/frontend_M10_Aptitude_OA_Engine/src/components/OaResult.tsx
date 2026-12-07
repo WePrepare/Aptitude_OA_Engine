@@ -1,11 +1,14 @@
 /** /oa/attempt/:attemptId/result — the score and the answers, shown only once the section has ended. */
 
+import { Fragment } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { Card, ErrorNote, PageHeader, Spinner, detailOf } from "@ai/core";
 
 import { useAnalysis } from "../api";
 import type { ReviewQuestion } from "../types";
+import { DataBlock } from "./DataBlock";
+import { InsightPanel } from "./InsightPanel";
 
 const seconds = (ms: number | null) => (ms === null ? "—" : `${Math.round(ms / 1000)} s`);
 
@@ -65,10 +68,19 @@ export function OaResult() {
               <p className="mt-3 text-sm text-ink-soft">{s.skill_graph.note}</p>
             </Card>
 
+            <Card title="Where the marks went">
+              <InsightPanel insight={s.insight} percentile={s.percentile} />
+            </Card>
+
             <Card title="Every question">
               <ol className="space-y-5">
-                {s.questions.map((q) => (
-                  <li key={q.id} className="border-b border-line pb-4 last:border-0">
+                {s.questions.map((q, n) => (
+                  <Fragment key={q.id}>
+                  {/* A set of questions shares its figures: show them once, above the first. */}
+                  {q.data && JSON.stringify(q.data) !== JSON.stringify(s.questions[n - 1]?.data) && (
+                    <li className="list-none"><DataBlock data={q.data} /></li>
+                  )}
+                  <li className="border-b border-line pb-4 last:border-0">
                     <p className="text-ink">
                       <strong>{q.index + 1}.</strong> {q.stem}
                       {q.sample && <span className="ml-2 rounded border border-line px-1 text-xs text-ink-soft">sample</span>}
@@ -91,7 +103,10 @@ export function OaResult() {
                     <p className="mt-1 text-xs text-ink-soft">
                       {verdict(q)} {q.time_spent_ms !== null && `Took ${seconds(q.time_spent_ms)}.`}
                     </p>
+                    {q.mistake && <p className="mt-1 text-sm text-ink">{q.mistake.startsWith("a ") ? "Probably " : "A likely mistake: you "}{q.mistake}.</p>}
+                    {q.explanation && <p className="mt-1 text-sm text-ink-soft">{q.explanation}</p>}
                   </li>
+                  </Fragment>
                 ))}
               </ol>
             </Card>

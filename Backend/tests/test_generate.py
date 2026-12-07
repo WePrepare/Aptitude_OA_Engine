@@ -72,3 +72,21 @@ def test_ids_for_an_area_are_spread_across_templates():
     assert len(ids) == len(set(ids)) == 10 and ids == core.ids_for("quant", 10, "attempt-1:0")
     assert len({core.template_of(i) for i in ids}) == 10
     assert ids != core.ids_for("quant", 10, "attempt-2:0")
+
+
+@pytest.mark.parametrize("template_id", sorted(core.TEMPLATES))
+def test_a_filler_option_is_not_given_away_by_being_next_to_the_answer(template_id):
+    """Rs 5001 beside Rs 5000 is not an option anyone weighs."""
+    for seed in range(SEEDS):
+        for item_id in core.item_ids(template_id, seed):
+            item, draft = core.make(item_id), core.draft(item_id)
+            answer = draft.values_by_label[item["key"]]
+            for label, mistake in item["traps"].items():
+                if mistake == core.SLIP and not isinstance(answer, str) and answer >= 100:
+                    assert abs(draft.values_by_label[label] - answer) * 100 >= answer, (item_id, item["options"])
+
+
+@pytest.mark.parametrize("seed", range(SEEDS))
+def test_no_head_swallows_a_budget(seed):
+    data = core.make(f"gen:di.budget.shares.v1:{seed}:0")["data"]
+    assert max(share for _, share in data["rows"]) <= 40

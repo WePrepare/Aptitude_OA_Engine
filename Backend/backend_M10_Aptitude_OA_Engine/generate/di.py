@@ -143,6 +143,8 @@ def placement(rng):
 def budget(rng):
     heads = rng.sample(["rent", "food", "travel", "books", "fees", "internet", "health", "phone"], 5)
     cuts = sorted(rng.sample(range(1, 20), 4))
+    if max(b - a for a, b in zip([0, *cuts], [*cuts, 20], strict=True)) > 8:     # no head over 40%
+        return None
     shares = dict(zip(heads, [5 * (b - a) for a, b in zip([0, *cuts], [*cuts, 20], strict=True)], strict=True))
     total = rng.randrange(20_000, 100_001, 2_000)
     amount = {h: F(total * shares[h], 100) for h in heads}

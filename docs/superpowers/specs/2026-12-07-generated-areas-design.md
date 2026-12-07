@@ -33,5 +33,8 @@ No model and no API key anywhere.
 - The percentile is against the batch only with 100 or more students; otherwise an assumed distribution, labelled
   as not based on real students.
 
+- One difference from spec 6.6: with negative marking, the questions the saved time would reach are counted with the
+  chance of getting them wrong, not only of getting them right.
+
 ## Left to the builder
 Which templates (about 16 quantitative, 5 logical, 3 dataset kinds), chart styling, wording.
