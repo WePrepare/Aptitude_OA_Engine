@@ -12,23 +12,32 @@ import type { Pattern } from "../types";
 
 const minutes = (s: number) => `${Math.round(s / 60)} minute${Math.round(s / 60) === 1 ? "" : "s"}`;
 
+/** A section's own terms, one line each: how many, how long, how it is marked. */
 function Rules({ p }: { p: Pattern }) {
   return (
-    <>
-      <ul className="space-y-1 text-ink">
-        {p.sections.map((s) => (
-          <li key={s.name}>
-            <strong>{s.name}</strong>: {s.question_count} questions in {minutes(s.duration_s)}. One mark for each right answer
-            {s.marks_wrong < 0 ? `, ${Math.abs(s.marks_wrong)} off for each wrong one` : ", nothing taken off for a wrong one or a blank"}.
-          </li>
-        ))}
-      </ul>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
-        <li>Questions come one at a time, in order. Once you lock an answer in you cannot change it or go back.</li>
+    <ul className="space-y-1 text-sm text-ink">
+      {p.sections.map((s) => (
+        <li key={s.name}>
+          {s.question_count} questions in {minutes(s.duration_s)} · one mark for each right answer
+          {s.marks_wrong < 0 ? `, ${Math.abs(s.marks_wrong)} off for each wrong one` : ", nothing off for a wrong one or a blank"}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What holds for every section, said once before any clock starts (2026-12-10: it was
+ *  repeated inside every card, with the marking said twice in each). */
+function HowItWorks() {
+  return (
+    <section aria-label="How every section works" className="rounded-xl border border-line bg-surface px-5 py-4">
+      <h2 className="text-sm font-semibold text-ink">How every section works</h2>
+      <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-sm text-ink-soft sm:grid-cols-3">
+        <li>Questions come one at a time, in order. Once you lock an answer in, you can't change it or go back.</li>
         <li>The timer runs on our server. If you refresh or lose your connection, the clock keeps going.</li>
-        <li>You can leave at any time and still see how you did.</li>
+        <li>You can leave at any time and still see how you did, with the answers.</li>
       </ul>
-    </>
+    </section>
   );
 }
 
@@ -73,14 +82,32 @@ export function OaHome() {
   const areas = (patterns.data ?? []).filter((p) => p.area !== "sample");
   const sample = (patterns.data ?? []).find((p) => p.area === "sample");
 
+  // The last time each area was tried, from the attempts list (it names the pattern).
+  const lastTried = new Map<string, { id: string; open: boolean; at: string }>();
+  for (const a of recent.data ?? []) {
+    if (!lastTried.has(a.pattern)) lastTried.set(a.pattern, { id: a.attempt_id, open: a.status === "open", at: a.created_at });
+  }
+
   const startable = (p: Pattern, label: string, eyebrow: string) => (
     <Card key={p.id} title={p.name} eyebrow={eyebrow}>
       <Rules p={p} />
-      <p className="mt-3 text-sm text-ink-soft">{p.source_note}</p>
+      {/* The marking is said by the line above, from the section's own numbers; the note's copy of it is dropped. */}
+      <p className="mt-2 text-sm text-ink-soft">{p.source_note.replace(/\s*One mark for each right answer[^.]*\./i, "").trim()}</p>
       {p.draft_keys && (
-        <p className="mt-2 text-sm text-ink-soft">
-          Some answer keys here are drafts that a person has not reviewed yet. Those questions are tagged, and this section's
-          results are not added to your skill profile.
+        <p className="mt-2 text-xs leading-relaxed text-ink-faint">
+          Some answer keys are drafts a person hasn't reviewed yet. Those questions are tagged, and this section's results
+          aren't added to your skill profile.
+        </p>
+      )}
+      {lastTried.has(p.name) && (
+        <p className="mt-2 text-xs text-ink-faint">
+          Last tried {new Date(lastTried.get(p.name)!.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} ·{" "}
+          <Link
+            to={lastTried.get(p.name)!.open ? `/oa/attempt/${lastTried.get(p.name)!.id}` : `/oa/attempt/${lastTried.get(p.name)!.id}/result`}
+            className="font-medium text-brand hover:underline"
+          >
+            {lastTried.get(p.name)!.open ? "continue it" : "see how you did"}
+          </Link>
         </p>
       )}
       <div className="mt-4">
@@ -103,6 +130,7 @@ export function OaHome() {
       />
 
       <div className="mt-6 space-y-6">
+        <HowItWorks />
         {patterns.isLoading && <Spinner label="Loading" />}
         {patterns.isError && <ErrorNote message="The aptitude sections could not be loaded." onRetry={() => patterns.refetch()} />}
 
@@ -110,7 +138,7 @@ export function OaHome() {
 
         {sample && (
           <>
-            <h2 className="pt-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">Just to try the flow</h2>
+            <h2 className="pt-2 text-sm font-semibold text-ink-soft">Just to try the flow</h2>
             {sample.locked ? <LockedCard p={sample} /> : startable(sample, "Try it", "Sample questions")}
           </>
         )}
@@ -129,7 +157,7 @@ export function OaHome() {
                   </span>
                   <Link
                     to={a.status === "open" ? `/oa/attempt/${a.attempt_id}` : `/oa/attempt/${a.attempt_id}/result`}
-                    className="text-brand underline"
+                    className="font-medium text-brand underline-offset-4 hover:underline"
                   >
                     {a.status === "open" ? "Continue" : "See how you did"}
                   </Link>
