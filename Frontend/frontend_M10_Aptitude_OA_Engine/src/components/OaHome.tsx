@@ -5,7 +5,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 
-import { Button, Card, EmptyState, ErrorNote, PageHeader, Spinner, candidateIdOf, detailOf, useSession } from "@ai/core";
+import { Button, Card, ErrorNote, PageHeader, Spinner, candidateIdOf, detailOf, useSession } from "@ai/core";
 
 import { useCreateAttempt, usePatterns, useRecent } from "../api";
 import type { Pattern } from "../types";
@@ -41,28 +41,31 @@ function HowItWorks() {
   );
 }
 
-/** A locked area says so and says why: a closed door with a reason, not a missing page. */
-function LockedCard({ p }: { p: Pattern }) {
+/** A locked area says so and says why: a closed door with a reason, not a missing page. A row in the
+ *  sections list (round 3), like every other section. */
+function LockedRow({ p }: { p: Pattern }) {
   return (
-    <Card title={p.name} eyebrow={p.built ? "Locked" : "Coming later"}>
-      <p className="text-ink-soft">{p.source_note}</p>
-      <p className="mt-3 text-sm text-ink">{p.locked_reason}</p>
-      {p.built && p.needed > 0 && (
-        <div
-          className="mt-3 h-2 w-full max-w-xs overflow-hidden rounded bg-surface-2"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={p.needed}
-          aria-valuenow={Math.min(p.ready, p.needed)}
-          aria-label="Reviewed questions ready"
-        >
-          <div className="h-full bg-brand" style={{ width: `${Math.min(100, (100 * p.ready) / p.needed)}%` }} />
-        </div>
-      )}
-      <div className="mt-4">
-        <Button disabled aria-disabled="true">Locked</Button>
+    <li className="flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-5">
+      <div className="min-w-0 flex-1 basis-80">
+        <h3 className="font-medium text-ink">
+          {p.name} <span className="ml-1 text-xs font-normal text-ink-faint">{p.built ? "Locked" : "Coming later"}</span>
+        </h3>
+        <p className="mt-1 text-sm text-ink-soft">{p.source_note}</p>
+        <p className="mt-1 text-sm text-ink">{p.locked_reason}</p>
+        {p.built && p.needed > 0 && (
+          <div
+            className="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-surface-sunken"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={p.needed}
+            aria-valuenow={Math.min(p.ready, p.needed)}
+            aria-label="Reviewed questions ready"
+          >
+            <div className="h-full bg-brand" style={{ width: `${Math.min(100, (100 * p.ready) / p.needed)}%` }} />
+          </div>
+        )}
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -88,37 +91,37 @@ export function OaHome() {
     if (!lastTried.has(a.pattern)) lastTried.set(a.pattern, { id: a.attempt_id, open: a.status === "open", at: a.created_at });
   }
 
-  const startable = (p: Pattern, label: string, eyebrow: string) => (
-    <Card key={p.id} title={p.name} eyebrow={eyebrow}>
-      <Rules p={p} />
-      {/* The marking is said by the line above, from the section's own numbers; the note's copy of it is dropped. */}
-      <p className="mt-2 text-sm text-ink-soft">{p.source_note.replace(/\s*One mark for each right answer[^.]*\./i, "").trim()}</p>
-      {p.draft_keys && (
-        <p className="mt-2 text-xs leading-relaxed text-ink-faint">
-          Some answer keys are drafts a person hasn't reviewed yet. Those questions are tagged, and this section's results
-          aren't added to your skill profile.
-        </p>
-      )}
-      {lastTried.has(p.name) && (
-        <p className="mt-2 text-xs text-ink-faint">
-          Last tried {new Date(lastTried.get(p.name)!.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} ·{" "}
-          <Link
-            to={lastTried.get(p.name)!.open ? `/oa/attempt/${lastTried.get(p.name)!.id}` : `/oa/attempt/${lastTried.get(p.name)!.id}/result`}
-            className="font-medium text-brand hover:underline"
-          >
-            {lastTried.get(p.name)!.open ? "continue it" : "see how you did"}
-          </Link>
-        </p>
-      )}
-      <div className="mt-4">
-        <Button onClick={() => begin(p.id)} disabled={create.isPending}>
-          {create.isPending ? "Starting" : label}
-        </Button>
+  const startable = (p: Pattern, label: string) => (
+    <li key={p.id} className="flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-5">
+      <div className="min-w-0 flex-1 basis-80">
+        <h3 className="font-medium text-ink">{p.name}</h3>
+        <div className="mt-1 text-ink-soft">
+          <Rules p={p} />
+        </div>
+        {/* The marking is said by the line above, from the section's own numbers; the note's copy of it is dropped. */}
+        <p className="mt-1 text-sm text-ink-soft">{p.source_note.replace(/\s*One mark for each right answer[^.]*\./i, "").trim()}</p>
+        {p.draft_keys && (
+          <p className="mt-2 text-xs leading-relaxed text-ink-faint">
+            Some answer keys are drafts a person hasn't reviewed yet. Those questions are tagged, and this section's results
+            aren't added to your skill profile.
+          </p>
+        )}
+        {lastTried.has(p.name) && (
+          <p className="mt-2 text-xs text-ink-faint">
+            Last tried {new Date(lastTried.get(p.name)!.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })} ·{" "}
+            <Link
+              to={lastTried.get(p.name)!.open ? `/oa/attempt/${lastTried.get(p.name)!.id}` : `/oa/attempt/${lastTried.get(p.name)!.id}/result`}
+              className="font-medium text-brand hover:underline"
+            >
+              {lastTried.get(p.name)!.open ? "continue it" : "see how you did"}
+            </Link>
+          </p>
+        )}
       </div>
-      {create.isError && (
-        <p role="alert" className="mt-3 text-sm text-red-700">{detailOf(create.error, "Something went wrong. Please try again.")}</p>
-      )}
-    </Card>
+      <Button variant="secondary" onClick={() => begin(p.id)} disabled={create.isPending}>
+        {create.isPending ? "Starting" : label}
+      </Button>
+    </li>
   );
 
   return (
@@ -134,20 +137,32 @@ export function OaHome() {
         {patterns.isLoading && <Spinner label="Loading" />}
         {patterns.isError && <ErrorNote message="The aptitude sections could not be loaded." onRetry={() => patterns.refetch()} />}
 
-        {areas.map((p) => (p.locked ? <LockedCard key={p.id} p={p} /> : startable(p, "Start this section", "Practice section")))}
+        {create.isError && (
+          <p role="alert" className="text-sm text-contested">{detailOf(create.error, "Something went wrong. Please try again.")}</p>
+        )}
+        {areas.length > 0 && (
+          <section aria-label="Practice sections">
+            <h2 className="text-sm font-semibold text-ink">Practice sections</h2>
+            <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+              {areas.map((p) => (p.locked ? <LockedRow key={p.id} p={p} /> : startable(p, "Start")))}
+            </ul>
+          </section>
+        )}
 
         {sample && (
-          <>
-            <h2 className="pt-2 text-sm font-semibold text-ink-soft">Just to try the flow</h2>
-            {sample.locked ? <LockedCard p={sample} /> : startable(sample, "Try it", "Sample questions")}
-          </>
+          <section aria-label="Sample questions">
+            <h2 className="text-sm font-semibold text-ink">Just to try the flow</h2>
+            <ul className="mt-3 overflow-hidden rounded-xl border border-line bg-surface">
+              {sample.locked ? <LockedRow p={sample} /> : startable(sample, "Try it")}
+            </ul>
+          </section>
         )}
 
         <Card title="Your recent attempts">
           {recent.isLoading ? (
             <Spinner label="Loading" />
           ) : !recent.data?.length ? (
-            <EmptyState title="Nothing yet">Your attempts will be listed here.</EmptyState>
+            <p className="text-sm text-ink-soft">Nothing yet. Each section you take is listed here, with its answers.</p>
           ) : (
             <ul className="divide-y divide-line">
               {recent.data.map((a) => (
