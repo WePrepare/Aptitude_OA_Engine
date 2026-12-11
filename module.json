@@ -12,7 +12,7 @@
       "module": "M04",
       "name": "Skill Graph & MNEMOS Memory",
       "repo": "https://github.com/WePrepare/Memory",
-      "reason": "where a section's results would be written as skill observations",
+      "reason": "consented skill observations from eligible completed sections",
       "on_missing": "Practice still works and is scored; results are not added to your skill profile until the skill graph is back.",
       "base_url": "http://127.0.0.1:8104",
       "health_path": "/health",
@@ -29,11 +29,21 @@
       "required": false
     },
     {
+      "module": "M07",
+      "name": "Live Coding Surface & Auto-Judge",
+      "repo": "https://github.com/WePrepare/Live_Coding",
+      "reason": "execution and grading for the optional timed coding section",
+      "on_missing": "The coding judge is unavailable. Timed aptitude practice and results remain available.",
+      "base_url": "http://127.0.0.1:8107",
+      "health_path": "/api/health",
+      "required": false
+    },
+    {
       "module": "M15",
       "name": "Company Guider",
       "repo": "https://github.com/WePrepare/Company_Guider",
       "reason": "company test patterns and the cutoffs students reported",
-      "on_missing": "Only the general practice pattern is offered, without company cutoffs.",
+      "on_missing": "Locally sourced practice patterns are available without reported company cutoffs.",
       "base_url": "http://127.0.0.1:8115",
       "health_path": "/health",
       "required": false

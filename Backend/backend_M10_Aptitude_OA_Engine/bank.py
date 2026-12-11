@@ -6,8 +6,13 @@ written for trying the flow; it is marked ``sample`` on every response, so it is
 """
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
+import logging
+import os
 import random
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,8 +20,45 @@ from . import config, serving
 from .generate import core
 from .patterns import Pattern
 
+
+@lru_cache(maxsize=1)
+def _reserve() -> dict[str, dict]:
+    with gzip.open(config.ROOT / "data/generated-reserve.json.gz", "rt", encoding="utf-8") as stream:
+        return json.load(stream)
+
+
 #: An id always builds the same question, and nothing here changes an item, so building it once is enough.
-_made = lru_cache(maxsize=20_000)(core.make)
+@lru_cache(maxsize=20_000)
+def _made(item_id: str) -> dict | None:
+    try:
+        return core.make(item_id)
+    except (RuntimeError, ArithmeticError, ValueError):
+        logging.getLogger(__name__).warning("Generator failed for %s", item_id, exc_info=True)
+        return _reserve().get(item_id)
+
+
+def _verified_groups(ids: list[str], pulled: frozenset[str], seed: str) -> list[str]:
+    """Replace an unusable group as a whole, so five DI questions still refer to one chart."""
+    out = []
+    rng = random.Random(seed)
+    offset = 0
+    while offset < len(ids):
+        name = core.template_of(ids[offset])
+        size = core.TEMPLATES[name].parts
+        group = ids[offset:offset + size]
+        offset += len(group)
+        if all(_made(i) is not None for i in group):
+            out.extend(group)
+            continue
+        reserve = _reserve()
+        starts = [i for i in reserve if core.template_of(i) == name and (size == 1 or i.endswith(":0"))]
+        rng.shuffle(starts)
+        for first in starts:
+            candidates = [first] if size == 1 else [f"{first[:-1]}{n}" for n in range(len(group))]
+            if all(i not in pulled and i not in ids and i not in out for i in candidates):
+                out.extend(candidates)
+                break
+    return out
 
 
 def _read(path: Path) -> list[dict]:
@@ -26,9 +68,40 @@ def _read(path: Path) -> list[dict]:
         return []
 
 
+def reports() -> list[str]:
+    """What students have reported and nobody has released yet."""
+    return sorted(path.read_text(encoding="utf-8") for path in (config.DATA / "reported").glob("*.txt"))
+
+
+def release(target: str) -> bool:
+    """A person checked the key and it stands: serve and score it again."""
+    path = config.DATA / "reported" / (hashlib.sha256(target.encode()).hexdigest() + ".txt")
+    if not path.exists():
+        return False
+    path.unlink()
+    return True
+
+
 def quarantined(data: Path | None = None) -> frozenset[str]:
     """Item ids and generator template ids pulled pending review (EC-10.8): a plain list in ``quarantine.json``."""
-    return frozenset(_read((data or config.DATA) / "quarantine.json"))
+    directory = data or config.DATA
+    reports = directory / "reported"
+    return frozenset(_read(directory / "quarantine.json")) | frozenset(
+        path.read_text(encoding="utf-8") for path in reports.glob("*.txt")
+    )
+
+
+def report_key(item_id: str) -> None:
+    """Publish a separate atomic record per template or bank item so concurrent reports cannot overwrite each other."""
+    target = core.template_of(item_id) or item_id
+    reports = config.DATA / "reported"
+    reports.mkdir(exist_ok=True)
+    path = reports / (hashlib.sha256(target.encode()).hexdigest() + ".txt")
+    if path.exists():
+        return
+    with tempfile.NamedTemporaryFile(dir=reports, delete=False) as tmp:
+        tmp.write(target.encode())
+    os.replace(tmp.name, path)
 
 
 #: Which aptitude area a bank topic belongs to. Anything not listed here is verbal.
@@ -74,11 +147,17 @@ def pool_for(pattern: Pattern, *, data: Path | None = None) -> dict[str, dict]:
 
 def lock_state(pattern: Pattern, *, data: Path | None = None) -> dict:
     """Whether a pattern may be started, and why not. Locked until it has a full section of questions to serve."""
+    if pattern.section_patterns:
+        locks = [lock_state(pattern.for_section(i), data=data) for i in range(len(pattern.sections))]
+        return {"locked": any(x["locked"] for x in locks),
+                "reason": next((x["reason"] for x in locks if x["locked"]), None),
+                "ready": sum(min(x["ready"], x["needed"]) for x in locks), "needed": sum(x["needed"] for x in locks),
+                "draft_keys": any(x["draft_keys"] for x in locks)}
     needed = pattern.sections[0].question_count if pattern.source == "sample" else (
         config.UNLOCK_AT or pattern.sections[0].question_count)
     ready = len(pool_for(pattern, data=data))
     if pattern.source in ("generated", "mixed"):
-        ready += len(core.ids_for(pattern.area, needed, "lock", skip=quarantined(data)))
+        ready += len(core.ids_for(pattern.area, needed, "lock", skip=quarantined(data), topic=pattern.topic))
     if pattern.source == "sample" and not config.ALLOW_SAMPLE:
         return {"locked": True, "ready": 0, "needed": needed, "reason": "Sample questions are switched off.",
                 "draft_keys": False}
@@ -146,7 +225,13 @@ def select_for(pattern: Pattern, seed: str, *, data: Path | None = None) -> tupl
         return from_bank, short
     want = pattern.sections[0].question_count
     keep = min(len(from_bank), want * 3 // 10)
-    made = core.ids_for(pattern.area, want - keep, seed, skip=quarantined(data))
+    pulled = quarantined(data)
+    made = _verified_groups(core.ids_for(pattern.area, want - keep, seed, skip=pulled, topic=pattern.topic), pulled,
+                            seed)
+    typed = 0
+    for n, item_id in enumerate(made):
+        if typed < pattern.numeric and (as_typed := core.as_typed(item_id)):
+            made[n], typed = as_typed, typed + 1
     chosen = from_bank[:want - len(made)] + made
     if pattern.source == "mixed":                     # a data set's questions stay together, so only a mix is shuffled
         random.Random(seed).shuffle(chosen)

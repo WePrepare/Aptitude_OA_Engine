@@ -40,6 +40,9 @@ export interface Question {
   draft: boolean;
   /** The figures the question is about, for data interpretation. */
   data: DataSet | null;
+  /** "numeric": the student types the number; there are no options. */
+  kind: "choice" | "numeric";
+  unit: string;
 }
 
 export interface SectionView {
@@ -49,10 +52,16 @@ export interface SectionView {
   status: "not_started" | "running" | "submitted";
   total: number;
   duration_s: number;
+  calculator_allowed: boolean;
+  rough_sheet_prompt: boolean;
+  /** Questions passed over without an answer. */
+  skipped: number;
   marking: { correct: number; wrong: number };
   navigation: string;
   answered: number;
   next_question: Question | null;
+  questions?: Question[];
+  saved?: Record<string, { chosen: string | null; marked: boolean; revision: string }>;
   ends_at: string | null;
   remaining_ms: number | null;
   shortened_from: number | null;
@@ -63,6 +72,7 @@ export interface SectionView {
 }
 
 export interface AttemptState {
+  writer_required?: boolean;
   attempt_id: string;
   pattern_id: string;
   pattern: string;
@@ -94,6 +104,7 @@ export interface Pattern {
     marks_wrong: number;
     cutoff_pct: number | null;
     cutoff_source: string | null;
+    navigation: string;
   }[];
 }
 
@@ -123,6 +134,7 @@ export interface ReviewQuestion {
   explanation: string | null;
   /** The slip that leads to the option the student chose. */
   mistake: string | null;
+  kind: "choice" | "numeric";
 }
 
 export interface SectionAnalysis {
@@ -147,9 +159,27 @@ export interface SectionAnalysis {
   percentile: Percentile | null;
   questions: ReviewQuestion[];
   skill_graph: { written: boolean; eligible: boolean; reasons: string[]; note: string };
+  drills: { id: string; name: string }[];
+  previous: { percent: number; longest_ms: number | null } | null;
+  changes: { answers: number; right_to_wrong: number; wrong_to_right: number };
+}
+
+export interface CodingRound {
+  ends_at: string;
+  remaining_ms: number;
+  needed: number;
+  solved: number;
+  problems: {
+    number: number;
+    score: number | null;
+    solved: boolean;
+    prompt: { title: string; statement: string; starter_code: string; examples: { args: unknown; expected: unknown }[] };
+  }[];
 }
 
 export interface Analysis {
+  coding_available: boolean;
+  coding: CodingRound | null;
   attempt_id: string;
   pattern: string;
   status: string;

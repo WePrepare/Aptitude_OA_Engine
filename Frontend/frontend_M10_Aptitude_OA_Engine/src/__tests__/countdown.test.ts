@@ -15,6 +15,16 @@ describe("countdown", () => {
     expect(remainingFrom(60_000, 0, 12_345)).toBe(a);
   });
 
+  it("drifts less than 200 ms over 60 minutes, however unevenly the tab is woken (AC-10.2)", () => {
+    const hour = 3_600_000;
+    let now = 0;
+    for (let tick = 0; now < hour - 60_000; tick++) {
+      now += tick % 7 === 0 ? 60_000 : 100 + (tick % 13) * 11;          // a background tab: late, irregular wake-ups
+      const shown = remainingFrom(hour, 0, Math.min(now, hour));
+      expect(Math.abs(shown - Math.max(hour - now, 0))).toBeLessThan(200);
+    }
+  });
+
   it("shows minutes and seconds, rounding up so it never says 0:00 while time remains", () => {
     expect(formatClock(600_000)).toBe("10:00");
     expect(formatClock(59_100)).toBe("1:00");

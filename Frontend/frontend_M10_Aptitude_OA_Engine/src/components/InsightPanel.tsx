@@ -50,7 +50,7 @@ export function InsightPanel({ insight, percentile }: { insight: Insight; percen
       )}
       {counterfactual && (
         <p className="mt-1">
-          Had you left {sinks.length === 1 ? "it" : "them"}, you would have saved {seconds(counterfactual.recovered_ms)}
+          Had you skipped {sinks.map((i) => `Q${i + 1}`).join(" and ")}, you would have saved {seconds(counterfactual.recovered_ms)}
           {counterfactual.extra_questions > 0 && `, enough for ${counterfactual.extra_questions} more`}: likely about {counterfactual.expected_marks} marks instead of {counterfactual.marks}. This is an estimate from your own accuracy.
         </p>
       )}

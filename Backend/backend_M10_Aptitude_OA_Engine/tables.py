@@ -47,3 +47,47 @@ class M10Response(SQLModel, table=True):
     chosen: str | None = None                         # None: the student chose to leave it blank
     time_spent_ms: int = 0                            # measured by the server, never reported by the client
     answered_at: datetime = Field(default_factory=utcnow)
+
+
+class M10ReviewFlag(SQLModel, table=True):
+    __tablename__ = "m10_review_flag"
+
+    response_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_response.id")
+
+
+class M10SectionHealth(SQLModel, table=True):
+    __tablename__ = "m10_section_health"
+
+    section_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_section.id")
+    longest_disconnect_s: float = 0
+    profile_written: bool = False
+
+
+class M10Writer(SQLModel, table=True):
+    __tablename__ = "m10_writer"
+
+    attempt_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_attempt.id")
+    token_digest: str
+
+
+class M10ResponseTrace(SQLModel, table=True):
+    """Kept only for answers that were changed (spec section 5: revisits, changed_answer)."""
+
+    __tablename__ = "m10_response_trace"
+
+    response_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_response.id")
+    first_chosen: str | None = None
+    changes: int = 0
+
+
+class M10CodingRound(SQLModel, table=True):
+    __tablename__ = "m10_coding_problem"
+
+    attempt_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_attempt.id")
+    number: int = Field(primary_key=True)
+    turn_id: str
+    token: str
+    prompt: dict = Field(sa_column=Column(JSON))
+    ends_at: datetime
+    score: float | None = None
+    solved: bool = False

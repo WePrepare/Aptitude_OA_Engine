@@ -16,7 +16,7 @@ REAL = Path(__file__).resolve().parents[2] / "data" / "verbal"
 RIYA = "riya-0001"
 T0 = datetime(2026, 11, 16, 10, 0, 0, tzinfo=UTC)
 HEADERS = {"X-Role": "student", "X-Candidate-Id": RIYA}
-SHOWN_DURING_A_SECTION = {"index", "id", "stem", "options", "sample", "draft", "data"}
+SHOWN_DURING_A_SECTION = {"kind", "unit", "index", "id", "stem", "options", "sample", "draft", "data"}
 
 
 @pytest.fixture()
@@ -85,7 +85,8 @@ def wrong(item):
 
 def test_generated_areas_are_open_with_no_bank_at_all(client, data):
     got = listing(client)
-    assert list(got) == ["verbal_practice", "logical_practice", "quant_practice", "di_practice", "sample_try"]
+    assert list(got) == ["verbal_practice", "logical_practice", "quant_practice", "di_practice", "sample_try",
+                         "full_practice", "tcs_nqt_foundation_2027"]
     for area in ("logical_practice", "quant_practice", "di_practice"):
         assert got[area]["locked"] is False and got[area]["built"] is True
 

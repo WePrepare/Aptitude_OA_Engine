@@ -36,3 +36,18 @@ alike; `insight.py` is pure analysis over a section's responses.
    calls, topic quadrants, guess advice) and `percentile(percent, cohort) -> dict`. Added to each section as `insight`.
 6. **Screens** — `DataBlock.tsx` (SVG chart plus table), `OaRunner`, `OaResult`, `types.ts`. Typecheck, tests, build,
    then a real run in the browser.
+
+## Local verification, 2026-12-10
+
+All six tasks have implementations. A Python 3.12 check exercised 200 seeds for each of the 27 templates
+(7,800 items including DI subquestions). Each item had four distinct choices and exactly one solver-approved
+key. All template fingerprints matched. The generator now checks the proposed key at runtime, rejects
+noncanonical item IDs, and replaces a DI set when an individual question in it has been quarantined.
+
+All nine frontend unit tests passed using locally available Vitest and React dependencies. Full API tests,
+frontend typecheck, production build and a live browser attempt still need verification with the project's
+dependencies installed. The local caches lacked required packages and the package registry was unreachable.
+
+Later on 2026-12-10, with dependencies installed from a local Platform_Core v0.43.1: 429 backend tests passed
+(3 skipped), plus ruff, typecheck, 9 frontend tests and the production build. M04 and M07 were run for real, and a
+full assessment was clicked through the screens in a simulated DOM. A real-browser pass is still outstanding.

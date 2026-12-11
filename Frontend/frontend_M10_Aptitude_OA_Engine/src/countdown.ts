@@ -20,14 +20,14 @@ export function formatClock(ms: number): string {
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-/** Re-reads the clock every 250 ms and says how long is left. `anchor` changes when the server reports a new figure. */
+/** Re-reads the clock every 100 ms and says how long is left. `anchor` changes when the server reports a new figure. */
 export function useCountdown(remainingMs: number | null, anchor: unknown): number | null {
   const [receivedAt, setReceivedAt] = useState(() => Date.now());
   const [, tick] = useState(0);
   useEffect(() => setReceivedAt(Date.now()), [anchor, remainingMs]);
   useEffect(() => {
     if (remainingMs === null) return;
-    const id = window.setInterval(() => tick((n) => n + 1), 250);
+    const id = window.setInterval(() => tick((n) => n + 1), 100);
     return () => window.clearInterval(id);
   }, [remainingMs]);
   return remainingMs === null ? null : remainingFrom(remainingMs, receivedAt, Date.now());

@@ -7,7 +7,7 @@ from ai_core.modules_meta import ModuleStatus, module_status
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import config, db
+from . import authoring, config, db
 from .patterns import PATTERNS
 from .router import router
 
@@ -23,6 +23,8 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="M10 - Aptitude / OA Engine", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=config.ORIGINS, allow_methods=["*"], allow_headers=["*"])
 app.include_router(router)
+app.include_router(authoring.router)
+app.include_router(authoring.internal)
 
 
 @app.get("/health", tags=["meta"])

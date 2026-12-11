@@ -19,7 +19,7 @@ from typing import Any
 
 LABELS = "ABCD"
 SLIP = "a slip in the arithmetic"
-_ID = re.compile(r"gen:([a-z0-9_.]+\.v\d+):(\d{1,12})(?::(\d))?")
+_ID = re.compile(r"gen:([a-z0-9_.]+\.v\d+):(0|[1-9][0-9]{0,11})(?::([0-9]))?(#n)?")
 
 
 @dataclass
@@ -76,6 +76,18 @@ def with_unit(unit: str, before: str = "") -> Callable[[Any], str | None]:
     return show
 
 
+def counted(unit: str) -> Callable[[Any], str | None]:
+    """"1 day", "2 days": the unit given in the plural."""
+    def show(value):
+        text = number(value)
+        return None if text is None else f"{text} {unit[:-1] if text == '1' else unit}"
+    return show
+
+
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def fraction(value: Any) -> str | None:
     v = Fraction(value)
     return f"{v.numerator}/{v.denominator}" if 0 < v < 1 else None
@@ -108,7 +120,7 @@ def _parse(item_id: str) -> tuple[Template, int, int] | None:
 def _offer(draft: Draft) -> list[tuple[Any, str, str]] | None:
     """Three wrong options as (value, text, mistake), or None when this draft cannot make four different ones."""
     taken = {draft.show(draft.answer)}
-    if None in taken:
+    if None in taken or not draft.is_correct(draft.answer):
         return None
     candidates = list(draft.wrong)
     if isinstance(draft.answer, (int, Fraction)) and draft.show is not fraction:
@@ -147,6 +159,17 @@ def _build(item_id: str) -> tuple[Template, Draft, list[tuple[Any, str, str | No
     raise RuntimeError(f"{t.id} found no usable parameters for seed {seed}")
 
 
+def _typed(d: Draft) -> bool:
+    """Whether the answer is a number a student can type and see marked exactly."""
+    return isinstance(d.answer, (int, Fraction)) and d.show is not fraction and number(d.answer) is not None
+
+
+def as_typed(item_id: str) -> str | None:
+    """The typed-answer form of an item, or None when its answer is not a plain number."""
+    built = _build(item_id)
+    return f"{item_id}#n" if built and _typed(built[1]) else None
+
+
 def draft(item_id: str) -> Draft | None:
     built = _build(item_id)
     return built[1] if built else None
@@ -158,6 +181,16 @@ def make(item_id: str) -> dict | None:
     if built is None:
         return None
     t, d, options = built
+    typed = item_id.endswith("#n")
+    if typed:
+        if not _typed(d):
+            return None
+        shown = d.show(d.answer)
+        return {"id": item_id, "stem": f"{d.stem} Type the number only.", "topic": t.topic, "area": t.area,
+                "kind": "numeric", "unit": shown.replace(number(d.answer), "").strip(), "options": {},
+                "key": number(d.answer), "traps": {number(v): m for v, _, m in options if m is not None},
+                "explanation": d.explain, "sample": False, "draft": False, "tier": "computed",
+                **({} if d.data is None else {"data": d.data})}
     item = {"id": item_id, "stem": d.stem, "topic": t.topic, "area": t.area,
             "options": {LABELS[i]: text for i, (_, text, _) in enumerate(options)},
             "key": next(LABELS[i] for i, (_, _, mistake) in enumerate(options) if mistake is None),
@@ -169,19 +202,23 @@ def make(item_id: str) -> dict | None:
 
 
 def templates_in(area: str) -> list[str]:
-    return sorted(t for t, x in TEMPLATES.items() if x.area == area)
+    return sorted(t for t, x in TEMPLATES.items() if x.area in area.split("+"))
 
 
-def ids_for(area: str, count: int, seed: str, skip: frozenset[str] | set[str] = frozenset()) -> list[str]:
+def ids_for(area: str, count: int, seed: str, skip: frozenset[str] | set[str] = frozenset(),
+            topic: str | None = None) -> list[str]:
     """`count` item ids for one attempt: every template of the area in turn, in an order and with seeds fixed by `seed`.
-    `skip` is the pulled templates (EC-10.8)."""
+    `skip` contains pulled templates and individual item ids (EC-10.8)."""
     rng = random.Random(seed)
-    names = [t for t in templates_in(area) if t not in skip]
+    names = [t for t in templates_in(area) if t not in skip and topic in (None, TEMPLATES[t].topic)]
     rng.shuffle(names)
     out: list[str] = []
     while names and len(out) < count:
         for name in names:
-            out += [i for i in item_ids(name, rng.randrange(10**9)) if i not in out]
+            group = item_ids(name, rng.randrange(10**9))
+            if any(i in skip or i in out for i in group):
+                continue
+            out.extend(group)
             if len(out) >= count:
                 break
     return out[:count]

@@ -9,5 +9,8 @@ dist/
 *.db-shm
 *.db-wal
 
+# keys students reported (EC-10.8): written while running, reviewed by a person
+data/verbal/reported/
+
 # launch.ps1's PID files
 .run/

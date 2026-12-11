@@ -61,6 +61,7 @@ def test_a_template_never_changes_under_its_version():
 
 
 @pytest.mark.parametrize("bad", ["gen:", "gen:nope.v1:1", "gen:quant.percent.successive.v1", "v2.I.1",
+                                 "gen:quant.percent.successive.v1:01", "gen:quant.percent.successive.v1:١",
                                  "gen:quant.percent.successive.v1:x", "gen:quant.percent.successive.v1:-1",
                                  "gen:quant.percent.successive.v1:1:9", "gen:quant.percent.successive.v1:" + "9" * 40])
 def test_a_tampered_id_makes_nothing(bad):
@@ -90,3 +91,17 @@ def test_a_filler_option_is_not_given_away_by_being_next_to_the_answer(template_
 def test_no_head_swallows_a_budget(seed):
     data = core.make(f"gen:di.budget.shares.v1:{seed}:0")["data"]
     assert max(share for _, share in data["rows"]) <= 40
+
+
+def test_rejects_a_key_the_solver_disagrees_with():
+    broken = core.Draft("Two plus two?", 5, [(1, "a"), (2, "b"), (3, "c")],
+                        "Count four.", lambda v: v == 4, str)
+    assert core._offer(broken) is None
+
+
+def test_selection_replaces_a_quarantined_instance():
+    first = core.ids_for("di", 10, "fixed")
+    selected = core.ids_for("di", 10, "fixed", skip={first[2]})
+    assert first[2] not in selected
+    assert len(set(selected)) == 10
+    assert [i.rsplit(":", 1)[1] for i in selected] == list("0123401234")

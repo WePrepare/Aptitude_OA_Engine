@@ -9,7 +9,7 @@ import pytest
 from ai_core.testing import assert_refuses_strangers
 from fastapi.testclient import TestClient
 
-from backend_M10_Aptitude_OA_Engine import bank, config
+from backend_M10_Aptitude_OA_Engine import bank, coding, config
 from backend_M10_Aptitude_OA_Engine.app import app
 from backend_M10_Aptitude_OA_Engine.patterns import PATTERNS
 from backend_M10_Aptitude_OA_Engine.router import get_now
@@ -98,7 +98,8 @@ def wrong(q):
 # ---- patterns, and who may ask ---------------------------------------------------------------------------------------
 def test_the_aptitude_page_lists_every_area_and_what_is_locked_and_why(client, data):
     got = {x["id"]: x for x in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
-    assert list(got) == ["verbal_practice", "logical_practice", "quant_practice", "di_practice", "sample_try"]
+    assert list(got) == ["verbal_practice", "logical_practice", "quant_practice", "di_practice", "sample_try", "full_practice",
+                         "tcs_nqt_foundation_2027"]
     verbal = got["verbal_practice"]                                       # no data in this test folder: locked
     assert verbal["locked"] is True and verbal["ready"] == 0 and verbal["needed"] == 10
     assert "0 of 10 ready" in verbal["locked_reason"]
@@ -415,9 +416,193 @@ def test_the_health_check_says_whether_sample_questions_are_on(client, data):
 
 def test_deps_lists_every_upstream_as_optional_with_a_sentence_a_student_can_act_on(client):
     got = client.get("/v1/deps").json()
-    assert {d["module_id"] for d in got} == {"M04", "M05", "M15"}
+    assert {d["module_id"] for d in got} == {"M04", "M05", "M07", "M15"}
     assert all(d["required"] is False and d["on_missing"] for d in got)
 
 
 def test_the_status_route_answers(client):
     assert client.get("/status").status_code == 200
+
+
+def test_full_assessment_locks_sections_and_remembers_review_flags(client, data, clock):
+    aid = begin(client, pattern="full_practice")
+    base = f"/v1/oa/attempts/{aid}"
+
+    def post(path, body=None):
+        return client.post(base + path, json=body, headers=student(RIYA))
+
+    assert post("/sections/2/start").status_code == 409
+    for idx, navigation in enumerate(("one_way", "free", "mark_review")):
+        view = post(f"/sections/{idx}/start").json()
+        assert view["navigation"] == navigation
+        if idx:
+            question = view["questions"][7]
+            assert "key" not in question
+            pick = {"section": idx, "item_id": question["id"], "chosen": "A", "marked": idx == 2}
+            first = post("/responses", pick)
+            assert first.status_code == 201
+            saved = first.json()["saved"][question["id"]]
+            assert saved["marked"] == (idx == 2)
+            assert post("/responses", pick).status_code == 200
+            assert post("/responses", {**pick, "chosen": "B"}).status_code == 409
+            assert post("/responses", {**pick, "chosen": "B", "revision": saved["revision"]}).status_code == 200
+        assert post(f"/sections/{idx}/submit").status_code == 200
+        assert post(f"/sections/{idx}/start").status_code == 409
+    result = client.get(base + "/analysis", headers=student(RIYA)).json()
+    assert result["status"] == "done"
+    assert len(result["sections"]) == 3
+
+
+def test_browser_attempt_requires_its_writer_on_every_mutation(client, data):
+    token = "original-browser-session-token-123456"
+    state = client.post("/v1/oa/attempts", headers=student(RIYA),
+                        json={"candidate_id": RIYA, "pattern_id": "sample_try", "writer": token}).json()
+    base = f"/v1/oa/attempts/{state['attempt_id']}"
+    assert state["writer_required"]
+    for path, body in [("/sections/0/start", {}), ("/sections/0/submit", {}), ("/abandon", {}),
+                       ("/responses", {"section": 0, "item_id": "sample.1", "chosen": "A"})]:
+        assert client.post(base + path, json=body, headers=student(RIYA)).status_code == 403
+    assert client.post(base + "/sections/0/start", json={"writer": token}, headers=student(RIYA)).status_code == 200
+
+
+def test_report_holds_generated_template_and_rescores_attempt(client, data, clock):
+    aid = begin(client, pattern="quant_practice")
+    question = start(client, aid)["next_question"]
+    item_id = question["id"]
+    clock.at(10)
+    assert answer(client, aid, item_id, bank.items_for([item_id])[item_id]["key"]).status_code == 201
+    base = f"/v1/oa/attempts/{aid}"
+    report = base + "/sections/0/reports"
+    assert client.post(report, headers=student(RIYA), json={"item_id": item_id}).status_code == 409
+    client.post(base + "/sections/0/submit", headers=student(RIYA))
+    assert client.post(report, headers=student(RIYA), json={"item_id": item_id}).status_code == 200
+    section = client.get(base + "/analysis", headers=student(RIYA)).json()["sections"][0]
+    assert section["score"]["max_marks"] == 9 and section["questions"][0]["under_review"]
+
+
+def test_leaving_a_finished_test_does_not_turn_it_into_an_abandoned_one(client, data):
+    aid = begin(client, pattern="quant_practice")
+    start(client, aid)
+    base = f"/v1/oa/attempts/{aid}"
+    client.post(base + "/sections/0/submit", headers=student(RIYA))
+    assert client.post(base + "/abandon", headers=student(RIYA)).json()["status"] == "done"
+
+
+class _Judge:
+    """Stands in for M07: an easy and a medium problem, and a report once code is submitted."""
+
+    def __init__(self):
+        self.submits = 0
+
+    def __call__(self, path, body=None, token=""):
+        if path == "problems":
+            return [{"id": "two-sum", "difficulty": "Easy"}, {"id": "merge", "difficulty": "Medium"}]
+        if path == "turns":
+            return {"executed": True, "turn_id": body["question_id"], "token": "secret",
+                    "problem": {"title": body["question_id"], "statement": "s", "starter_code": "", "examples": []}}
+        if path.endswith("/submit"):
+            self.submits += 1
+            return {"status": "submitted", "report": {"total": 80, "tiers": {"visible": {"passed": 2, "total": 2}}}}
+        return {"submitted": False, "report": None}
+
+
+def finish(client, aid, sections=(0, 1, 2)):
+    base = f"/v1/oa/attempts/{aid}"
+    for idx in sections:
+        assert client.post(f"{base}/sections/{idx}/start", headers=student(RIYA)).status_code == 200
+        client.post(f"{base}/sections/{idx}/submit", headers=student(RIYA))
+    return base
+
+
+def test_the_coding_round_follows_the_full_assessment_and_closes_on_time(client, data, clock, monkeypatch):
+    judge = _Judge()
+    monkeypatch.setattr(coding, "request", judge)
+    aid = begin(client, pattern="full_practice")
+    assert client.post(f"/v1/oa/attempts/{aid}/coding/start", headers=student(RIYA)).status_code == 409
+    base = finish(client, aid)
+    round_ = client.post(base + "/coding/start", headers=student(RIYA))
+    assert round_.status_code == 200 and "secret" not in round_.text
+    assert [p["prompt"]["title"] for p in round_.json()["problems"]] == ["two-sum", "merge"]
+    clock.at(60)
+    done = client.post(base + "/coding/submit", headers=student(RIYA), json={"problem": 0, "source": "x = 1"}).json()
+    assert done["solved"] == 1 and done["needed"] == 1 and done["problems"][1]["score"] is None
+    clock.at(15 * 60 + 3)
+    late = client.post(base + "/coding/submit", headers=student(RIYA), json={"problem": 1, "source": "x = 1"})
+    assert late.status_code == 409 and judge.submits == 1
+
+
+def test_one_section_of_a_full_test_can_be_practised_alone(client, data):
+    state = client.post("/v1/oa/attempts", headers=student(RIYA),
+                        json={"candidate_id": RIYA, "pattern_id": "full_practice", "sections": [2]}).json()
+    assert [s["name"] for s in state["sections"]] == ["Data Interpretation"]
+    base = finish(client, state["attempt_id"], sections=(2,))
+    got = client.get(base + "/analysis", headers=student(RIYA)).json()
+    assert got["status"] == "done" and not got["coding_available"]
+    bad = client.post("/v1/oa/attempts", headers=student(RIYA),
+                      json={"candidate_id": RIYA, "pattern_id": "full_practice", "sections": [3]})
+    assert bad.status_code == 422
+
+
+def test_a_drill_asks_only_its_topic_and_is_not_listed(client, data):
+    listed = {p["id"] for p in client.get("/v1/oa/patterns", headers=student(RIYA)).json()}
+    assert not any(i.startswith("drill:") for i in listed) and "skip_drill" not in listed
+    aid = begin(client, pattern="drill:percentages")
+    start(client, aid)
+    base = f"/v1/oa/attempts/{aid}"
+    client.post(base + "/sections/0/submit", headers=student(RIYA))
+    got = client.get(base + "/analysis", headers=student(RIYA)).json()["sections"][0]
+    assert len(got["questions"]) == 8 and {q["topic"] for q in got["questions"]} == {"Percentages"}
+    assert any("random" not in n and "Answer even a few" in n for n in got["score"]["notes"])      # EC-10.6
+    nothing = client.post("/v1/oa/attempts", headers=student(RIYA),
+                          json={"candidate_id": RIYA, "pattern_id": "drill:nothing"})
+    assert nothing.status_code == 404
+
+
+def test_a_typed_answer_is_marked_by_its_value(client, data, clock):
+    shutil.copy(REAL_DATA / "items.json", data / "items.json")                # the pattern has a verbal section
+    aid = begin(client, pattern="tcs_nqt_foundation_2027")
+    base = f"/v1/oa/attempts/{aid}"
+    q = client.post(base + "/sections/0/start", headers=student(RIYA)).json()["next_question"]
+    assert q["kind"] == "numeric" and q["options"] == {} and "key" not in q
+    key = bank.items_for([q["id"]])[q["id"]]["key"]
+    clock.at(20)
+    for nonsense in ("A", "-4", "1/2", "0", "1.234"):
+        assert answer(client, aid, q["id"], nonsense).status_code == 422, nonsense
+    assert answer(client, aid, q["id"], f"0{key}").status_code == 201
+    client.post(base + "/sections/0/submit", headers=student(RIYA))
+    shown = client.get(base + "/analysis", headers=student(RIYA)).json()["sections"][0]["questions"][0]
+    assert shown["correct"] and shown["chosen"] == shown["correct_key"] == key
+
+
+def test_a_changed_answer_and_the_last_attempt_are_reported(client, data, clock):
+    first = begin(client, pattern="full_practice")
+    base = finish(client, first, sections=(0,))
+    aid = begin(client, pattern="full_practice")
+    base = finish(client, aid, sections=(0,))
+    view = client.post(base + "/sections/1/start", headers=student(RIYA)).json()
+    item = view["questions"][0]["id"]
+    key = bank.items_for([item])[item]["key"]
+    wrong_letter = next(x for x in "ABCD" if x != key)
+    saved = client.post(base + "/responses", headers=student(RIYA),
+                        json={"section": 1, "item_id": item, "chosen": key}).json()["saved"][item]
+    client.post(base + "/responses", headers=student(RIYA),
+                json={"section": 1, "item_id": item, "chosen": wrong_letter, "revision": saved["revision"]})
+    client.post(base + "/sections/1/submit", headers=student(RIYA))
+    got = client.get(base + "/analysis", headers=student(RIYA)).json()["sections"][1]
+    assert got["changes"] == {"answers": 1, "right_to_wrong": 1, "wrong_to_right": 0}
+
+
+def test_a_reviewer_can_release_a_reported_key_and_read_the_measures(client, data, clock):
+    from ai_core import service
+
+    aid = begin(client, pattern="quant_practice")
+    item = start(client, aid)["next_question"]["id"]
+    base = f"/v1/oa/attempts/{aid}"
+    client.post(base + "/sections/0/submit", headers=student(RIYA))
+    client.post(base + "/sections/0/reports", headers=student(RIYA), json={"item_id": item})
+    assert client.get("/v1/oa/internal/reports", headers=student(RIYA)).status_code == 401
+    target = client.get("/v1/oa/internal/reports", headers=service.headers()).json()[0]
+    measures = client.get("/v1/oa/internal/metrics", headers=service.headers()).json()
+    assert measures["section_completion_rate"] is not None and measures["reported_key_rate"] > 0
+    assert client.delete(f"/v1/oa/internal/reports/{target}", headers=service.headers()).status_code == 200
+    assert not client.get(base + "/analysis", headers=student(RIYA)).json()["sections"][0]["questions"][0]["under_review"]

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@ai/core";
 
-import type { Analysis, AttemptState, Pattern, RecentAttempt, SectionView } from "./types";
+import type { Analysis, AttemptState, CodingRound, Pattern, RecentAttempt, SectionView } from "./types";
 
 const OA = "/v1/oa";
 
@@ -27,9 +27,18 @@ export function useRecent(cid: string | null) {
   });
 }
 
+export function writerFor(aid: string): string | null {
+  return sessionStorage.getItem(`oa-writer:${aid}`);
+}
+
 export function useCreateAttempt() {
   return useMutation({
-    mutationFn: (b: { candidate_id: string; pattern_id: string }) => api.post<AttemptState>(`${OA}/attempts`, b),
+    mutationFn: async (b: { candidate_id: string; pattern_id: string; sections?: number[] }) => {
+      const writer = crypto.randomUUID();
+      const state = await api.post<AttemptState>(`${OA}/attempts`, { ...b, writer });
+      sessionStorage.setItem(`oa-writer:${state.attempt_id}`, writer);
+      return state;
+    },
   });
 }
 
@@ -47,16 +56,24 @@ export function useAttemptState(aid: string | undefined) {
 export function useStartSection(aid: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (section: number) => api.post<SectionView>(`${OA}/attempts/${aid}/sections/${section}/start`),
+    mutationFn: (section: number) => api.post<SectionView>(`${OA}/attempts/${aid}/sections/${section}/start`, { writer: writerFor(aid) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.state(aid) }),
   });
+}
+
+export interface Answer {
+  section: number;
+  item_id: string;
+  chosen: string | null;
+  marked?: boolean;
+  revision?: string;
 }
 
 export function useAnswer(aid: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (b: { section: number; item_id: string; chosen: string | null }) =>
-      api.post<SectionView & { created: boolean }>(`${OA}/attempts/${aid}/responses`, b),
+    mutationFn: (b: Answer) =>
+      api.post<SectionView & { created: boolean }>(`${OA}/attempts/${aid}/responses`, { ...b, writer: writerFor(aid) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.state(aid) }),
   });
 }
@@ -64,7 +81,7 @@ export function useAnswer(aid: string) {
 export function useSubmitSection(aid: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (section: number) => api.post<SectionView>(`${OA}/attempts/${aid}/sections/${section}/submit`),
+    mutationFn: (section: number) => api.post<SectionView>(`${OA}/attempts/${aid}/sections/${section}/submit`, { writer: writerFor(aid) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.state(aid) }),
   });
 }
@@ -72,7 +89,7 @@ export function useSubmitSection(aid: string) {
 export function useAbandon(aid: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.post<AttemptState>(`${OA}/attempts/${aid}/abandon`),
+    mutationFn: () => api.post<AttemptState>(`${OA}/attempts/${aid}/abandon`, { writer: writerFor(aid) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.state(aid) }),
   });
 }
@@ -82,6 +99,39 @@ export function useAnalysis(aid: string | undefined) {
     queryKey: m10Keys.analysis(aid ?? ""),
     queryFn: () => api.get<Analysis>(`${OA}/attempts/${aid}/analysis`),
     enabled: !!aid,
-    retry: false,
+    retry: (count, err) => count < 2 && (err as { status?: number }).status === 409,
+    retryDelay: 2100,
+  });
+}
+
+
+export function useReportKey(aid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ section, item_id }: { section: number; item_id: string }) =>
+      api.post(`${OA}/attempts/${aid}/sections/${section}/reports`, { item_id }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.analysis(aid) }),
+  });
+}
+
+
+export function recordDisconnect(aid: string, section: number, began: string) {
+  return api.post(`${OA}/attempts/${aid}/sections/${section}/disconnect`, { began, writer: writerFor(aid) });
+}
+
+export function useSaveProfile(aid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (section: number) => api.post<{ written: boolean; note: string }>(`${OA}/attempts/${aid}/sections/${section}/profile`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.analysis(aid) }),
+  });
+}
+
+export function useCodingRound(aid: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: { problem: number; source: string } | null) => api.post<CodingRound>(
+      `${OA}/attempts/${aid}/coding/${code === null ? "start" : "submit"}`, { ...code, writer: writerFor(aid) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: m10Keys.analysis(aid) }),
   });
 }

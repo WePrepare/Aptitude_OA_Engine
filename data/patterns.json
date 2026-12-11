@@ -1,0 +1,14 @@
+[
+  {
+    "id": "tcs_nqt_foundation_2027",
+    "name": "TCS NQT Foundation practice · 2027 campus notice",
+    "company": "Tata Consultancy Services",
+    "source_note": "The TCS priority-institutes notice for the 2027 batch lists numerical, verbal and reasoning at 25 minutes each. Question counts, navigation, scoring and typed-answer questions are practice settings. No employer cutoff is available. Advanced and coding rounds are separate.",
+    "rough_sheet_prompt": true,
+    "sections": [
+      {"from": "quant_practice", "duration_s": 1500, "numeric": 2},
+      {"from": "verbal_practice", "duration_s": 1500},
+      {"from": "logical_practice", "duration_s": 1500}
+    ]
+  }
+]
