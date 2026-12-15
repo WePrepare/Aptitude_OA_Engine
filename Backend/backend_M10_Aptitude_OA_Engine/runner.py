@@ -14,7 +14,7 @@ from typing import Any
 
 from sqlmodel import Session, col, select
 
-from . import bank, config, insight
+from . import bank, config, insight, skill_graph
 from . import scoring as sc
 from . import timing as tm
 from .patterns import PATTERNS, Pattern
@@ -271,6 +271,22 @@ def _cohort(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> list[f
     return out
 
 
+def _skill_graph(db: Session, attempt: M10Attempt, sec: M10Section, pattern: Pattern, score: sc.SectionScore,
+                 responses: list[sc.Response], reasons: list[str]) -> dict[str, Any]:
+    """FR-10.18: write an eligible section to the Skill Graph, or say why it was not written."""
+    counted = score.correct + score.wrong + score.skipped
+    out = skill_graph.deliver(
+        db, candidate_id=attempt.candidate_id, attempt_id=attempt.id, section_id=sec.id, area=pattern.area,
+        section_name=pattern.sections[sec.idx].name, correct=score.correct, wrong=score.wrong, blank=score.skipped,
+        median_ms=sc.median_time_ms(responses), observed_at=sec.submitted_at or attempt.created_at,
+        blockers=reasons if counted else reasons + ["nothing was marked"])
+    note = {"written": "This section was added to your skill profile.",
+            "pending": "Your skill profile could not be reached; this section will be added when it can.",
+            "ineligible": "This section was not added to your skill profile: " + out.detail + "."}[out.status]
+    return {"written": out.written, "status": out.status, "eligible": out.status != "ineligible",
+            "reasons": reasons, "detail": out.detail, "note": note}
+
+
 def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
     pattern = _pattern(attempt)
     secs = [_finalize(db, attempt, s, now) for s in sections_of(db, attempt)]
@@ -327,8 +343,7 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                       "recorded": score.recorded, "not_recorded_reason": score.not_recorded_reason,
                       "notes": list(score.notes), "cleared_cutoff": score.cleared_cutoff},
             "median_time_ms": sc.median_time_ms(responses), "questions": qs,
-            "skill_graph": {"written": False, "eligible": elig.skill_graph and not reasons, "reasons": reasons,
-                            "note": "Results are not yet written to your skill profile."},
+            "skill_graph": _skill_graph(db, attempt, sec, pattern, score, responses, reasons),
         })
     return {"attempt_id": str(attempt.id), "pattern": pattern.name, "status": attempt.status,
             "sections": out_sections, "uses_sample_items": sample_used,

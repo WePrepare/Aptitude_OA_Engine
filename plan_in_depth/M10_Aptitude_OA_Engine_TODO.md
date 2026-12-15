@@ -1,6 +1,6 @@
 # M10 — TODO · Aptitude & Online-Assessment Engine
 
-> **Completion: 0%** — 0 of 19 functional requirements met. **No repository.** The spec is written and, for several modules, reviewed; nothing is built. The requirement count is the spec's own, so this is a measure of scope ahead rather than of progress behind.
+> **Completion: not re-measured** — the 0% and "No repository" below predate the build. `main` now runs the practice flow end to end: server-authoritative section timers and resume (FR-10.1, 10.2, 10.12), negative marking and cutoffs (10.5), generated quantitative, logical and data-interpretation questions with computed keys (10.6, 10.7, 10.9), the time and accuracy analysis, percentile and guess-versus-skip coaching (10.13, 10.15), quarantine with re-scoring (EC-10.8), and, since 2026-12-15, **the write to the Skill Graph (FR-10.18)**. Not built: the coding section (10.10), the spoken section (10.11), the company pattern library (10.16, no cutoffs invented), and verbal has no concept in M04's ontology. The per-requirement rows below have not been walked against the code, so the figure is not restated here.
 >
 > _Method: `(met + ½ × partial) ÷ total`, counted from the spec, 2026-08-28. One measure applied the same way to all nineteen modules so they compare; it counts requirements, not screens or gates._
 
@@ -73,7 +73,7 @@ Spec §4, verbatim. This is the authoritative list.
 | FR-10.15 | ⬜ Percentile vs cohort, or vs synthetic reference when n < 100, labelled | P1 |
 | FR-10.16 | ⬜ Company pattern library | P1 |
 | FR-10.17 | ⬜ Single-section practice mode | P0 |
-| FR-10.18 | ⬜ Write results to the Skill Graph as observations | P0 |
+| FR-10.18 | ✅ Write results to the Skill Graph as observations — `skill_graph.py`, 2026-12-15: one observation per eligible section (area concept, share right, weight 0.5, `response_model: none`), consent and evidence artifact registered first, `pending` and retried when the analysis is reopened if M04 is down; never for random clicking, network-affected, sample or unreviewed sections, or verbal | P0 |
 | FR-10.19 | ⬜ Timer drift < 200 ms over 60 minutes | P0 |
 
 ---

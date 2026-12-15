@@ -47,3 +47,16 @@ class M10Response(SQLModel, table=True):
     chosen: str | None = None                         # None: the student chose to leave it blank
     time_spent_ms: int = 0                            # measured by the server, never reported by the client
     answered_at: datetime = Field(default_factory=utcnow)
+
+
+class M10SkillWrite(SQLModel, table=True):
+    """Where a section's Skill Graph write stands (FR-10.18). A new table rather than a column on `m10_section`, so
+    an existing database needs no migration. `pending` is retried when the analysis is next opened."""
+
+    __tablename__ = "m10_skill_write"
+
+    section_id: uuid.UUID = Field(primary_key=True, foreign_key="m10_section.id")
+    status: str = "pending"                           # written | pending | ineligible
+    detail: str = ""
+    attempts: int = 0
+    updated_at: datetime = Field(default_factory=utcnow)

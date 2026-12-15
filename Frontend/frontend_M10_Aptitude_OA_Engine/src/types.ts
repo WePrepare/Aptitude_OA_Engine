@@ -146,7 +146,15 @@ export interface SectionAnalysis {
   insight: Insight;
   percentile: Percentile | null;
   questions: ReviewQuestion[];
-  skill_graph: { written: boolean; eligible: boolean; reasons: string[]; note: string };
+  skill_graph: {
+    written: boolean;
+    eligible: boolean;
+    reasons: string[];
+    note: string;
+    /** written | pending (skill profile unreachable, retried on reopen) | ineligible */
+    status?: string;
+    detail?: string;
+  };
 }
 
 export interface Analysis {
