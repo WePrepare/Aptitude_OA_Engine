@@ -101,6 +101,20 @@ def test_under_a_hundred_students_the_percentile_is_an_estimate_and_says_so(coho
     assert insight.percentile(90, cohort)["value"] > got["value"] > insight.percentile(30, cohort)["value"]
 
 
+@pytest.mark.parametrize(
+    ("value", "band"),
+    [(99, "in the top tenth"), (90, "in the top tenth"), (80, "in the top quarter"), (60, "in the upper half"),
+     (30, "in the lower half"), (10, "in the bottom quarter")],
+)
+def test_an_estimate_is_given_as_a_place_not_a_number(value, band):
+    assert insight._band(value) == band
+
+
+def test_only_an_estimate_carries_a_band():
+    assert "band" in insight.percentile(70, [])
+    assert "band" not in insight.percentile(70, [50.0] * 60 + [70.0] * 20 + [90.0] * 20)
+
+
 def test_from_a_hundred_students_it_is_measured_against_them():
     got = insight.percentile(70, [50.0] * 60 + [70.0] * 20 + [90.0] * 20)
     assert got["value"] == 70 and got["basis"] == "cohort" and "100 other students" in got["note"]

@@ -120,6 +120,20 @@ def analyse(spec: SectionSpec, questions: list[dict], prior: dict[str, tuple[int
     }
 
 
+def _band(value: int) -> str:
+    """An estimate is a rough place, not a number: "99" on a first attempt, from a made-up spread of scores,
+    read as a ranking (20 Dec live run, row 24)."""
+    if value >= 90:
+        return "in the top tenth"
+    if value >= 75:
+        return "in the top quarter"
+    if value >= 50:
+        return "in the upper half"
+    if value >= 25:
+        return "in the lower half"
+    return "in the bottom quarter"
+
+
 def percentile(percent: float, cohort: list[float]) -> dict:
     """Where a score stands: among the other students once there are enough, and otherwise an estimate that says so."""
     n = len(cohort)
@@ -131,4 +145,9 @@ def percentile(percent: float, cohort: list[float]) -> dict:
         basis = "estimate"
         note = ("A rough estimate: compared with an assumed spread of scores, not with real students. "
                 f"It is measured once {COHORT_MIN} students have taken this practice.")
-    return {"value": min(99, max(1, round(100 * share))), "basis": basis, "n": n, "note": note}
+    value = min(99, max(1, round(100 * share)))
+    out = {"value": value, "basis": basis, "n": n, "note": note}
+    if basis == "estimate":
+        # The number stays for anything that reads it; the page shows the place, not the number.
+        out["band"] = _band(value)
+    return out
