@@ -31,7 +31,7 @@ from datetime import datetime
 
 from ai_core.guard import identity_headers
 from ai_core.service import headers as service_headers
-from ai_core.timeutil import utcnow
+from ai_core.timeutil import as_utc, utcnow
 from sqlmodel import Session
 
 from . import config
@@ -149,7 +149,9 @@ def deliver(db: Session, *, candidate_id: str, attempt_id: uuid.UUID, section_id
                           "checksum": artifact.get("checksum") or hashlib.sha256(content.encode()).hexdigest()}],
             "kind": "answer_scored", "response_model": "none",
             "outcome": round(correct / counted, 4), "weight": WEIGHT,
-            "consent_id": active[0]["consent_id"], "observed_at": observed_at.isoformat(),
+            "consent_id": active[0]["consent_id"],
+            # stored times come back from SQLite with no zone; M04 stores only aware ones
+            "observed_at": as_utc(observed_at).isoformat(),
         }
         _request("POST", f"{base}/v1/candidates/{student}/observations", student, {"observations": [observation]})
     except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:

@@ -91,6 +91,17 @@ def test_an_eligible_section_is_written_once_with_the_spec_shape(client, clock, 
     assert len(m04.observations()) == 1, "reopening the analysis must not write again"
 
 
+def test_the_observed_time_carries_its_zone(client, clock, monkeypatch):
+    """SQLite hands submitted_at back naive; M04 on sqlmodel 0.0.51 refused it (e2e 2026-12-20)."""
+    m04 = FakeM04()
+    monkeypatch.setattr(skill_graph, "_request", m04)
+    aid = run(client, clock)
+    sg(client, aid)
+    [obs] = m04.observations()[0][2]["observations"]
+    sent = datetime.fromisoformat(obs["observed_at"])
+    assert sent.tzinfo is not None and sent.utcoffset() == timedelta(0)
+
+
 def test_the_outcome_is_the_share_right(client, clock, monkeypatch):
     m04 = FakeM04()
     monkeypatch.setattr(skill_graph, "_request", m04)
