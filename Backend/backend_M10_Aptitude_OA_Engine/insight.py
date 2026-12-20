@@ -11,6 +11,9 @@ from .scoring import SectionSpec, guess_ev
 
 SINK_TIMES_MEDIAN = 2.5          # a time sink: wrong, after more than this many median times
 MOVE_ON_TIMES_MEDIAN = 2.0       # "you should have moved on"
+#: A topic is "slow" only when its usual time is more than this many times the section's. Without a band, 7.0 s
+#: against a 6.6 s median was "slow" and 6.6 s was "quick", and both read as "7 s" on the screen (20 Dec live run).
+SLOW_ABOVE_MEDIAN = 1.25
 GOOD_SKIP_BELOW = 0.4
 BAD_SKIP_ABOVE = 0.75
 COHORT_MIN = 100                 # fewer students than this and a percentile among them says nothing (spec Trap 5)
@@ -80,7 +83,7 @@ def analyse(spec: SectionSpec, questions: list[dict], prior: dict[str, tuple[int
         mine = [x for x in answered if x["topic"] == topic]
         right = sum(x["outcome"] == "right" for x in mine)
         mid = _median([x["time_ms"] for x in mine if x["time_ms"] is not None])
-        speed = "fast" if mid is None or middle is None or mid <= middle else "slow"
+        speed = "fast" if mid is None or middle is None or mid <= middle * SLOW_ABOVE_MEDIAN else "slow"
         accuracy = "right" if 2 * right >= len(mine) else "wrong"
         topics.append({"topic": topic, "right": right, "answered": len(mine), "median_ms": mid,
                        "quadrant": f"{speed}_{accuracy}"})
