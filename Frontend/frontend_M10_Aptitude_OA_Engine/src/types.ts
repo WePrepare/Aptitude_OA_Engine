@@ -28,6 +28,8 @@ export interface Percentile {
   basis: "cohort" | "estimate";
   n: number;
   note: string;
+  /** An estimate's place in words ("in the top quarter"): shown instead of its number. */
+  band?: string;
 }
 
 export interface Question {

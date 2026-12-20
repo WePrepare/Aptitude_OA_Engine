@@ -50,7 +50,13 @@ const INSIGHT: Insight = {
   topics: [{ topic: "Percentages", right: 2, answered: 2, median_ms: 25000, quadrant: "fast_right" }],
   guessing: { blind_ev: 0.25, one_ruled_out_ev: 0.3333, advice: "Always pick something." },
 };
-const ESTIMATE = { value: 62, basis: "estimate" as const, n: 0, note: "A rough estimate, not with real students." };
+const ESTIMATE = {
+  value: 62,
+  basis: "estimate" as const,
+  n: 0,
+  note: "A rough estimate, not with real students.",
+  band: "in the upper half",
+};
 
 describe("InsightPanel", () => {
   it("says where the marks went, counting questions from one", () => {
@@ -64,7 +70,9 @@ describe("InsightPanel", () => {
 
   it("never shows a percentile without saying what it rests on", () => {
     const html = renderToStaticMarkup(<InsightPanel insight={INSIGHT} percentile={ESTIMATE} />);
-    expect(html).toContain("Estimated percentile");
+    expect(html).toContain("Rough estimate");
+    expect(html).toContain("in the upper half");
+    expect(html).not.toContain(">62<");
     expect(html).toContain("not with real students");
     const none = renderToStaticMarkup(<InsightPanel insight={INSIGHT} percentile={null} />);
     expect(none).not.toContain("ercentile");

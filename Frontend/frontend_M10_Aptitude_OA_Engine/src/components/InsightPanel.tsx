@@ -31,9 +31,15 @@ export function InsightPanel({ insight, percentile }: { insight: Insight; percen
     <div className="text-ink">
       {percentile && (
         <>
-          <p className="text-lg">
-            {percentile.basis === "cohort" ? "Percentile" : "Estimated percentile"}: <strong>{percentile.value}</strong>
-          </p>
+          {percentile.basis === "estimate" && percentile.band ? (
+            <p className="text-lg">
+              Rough estimate: <strong>{percentile.band}</strong>
+            </p>
+          ) : (
+            <p className="text-lg">
+              {percentile.basis === "cohort" ? "Percentile" : "Estimated percentile"}: <strong>{percentile.value}</strong>
+            </p>
+          )}
           <p className="text-sm text-ink-soft">{percentile.note}</p>
         </>
       )}
