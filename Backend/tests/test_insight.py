@@ -58,6 +58,20 @@ def test_topics_are_placed_by_accuracy_and_speed():
     assert got["B"]["quadrant"] == "slow_wrong" and got["B"]["answered"] == 1
 
 
+def test_topics_close_to_the_usual_time_are_not_called_slow():
+    # 6.6 s and 7.0 s both read as "7 s". The section's median is 6.6 s: a topic a hair above it is not slow.
+    near = [q(0, "A", "right", 6.6), q(1, "B", "right", 7.0), q(2, "C", "right", 6.6),
+            q(3, "D", "right", 6.6), q(4, "E", "right", 7.0)]
+    got = {t["topic"]: t["quadrant"] for t in insight.analyse(NO_PENALTY, near, {})["topics"]}
+    assert set(got.values()) == {"fast_right"}
+
+
+def test_a_topic_well_over_the_usual_time_is_still_slow():
+    far = [q(0, "A", "right", 6), q(1, "B", "right", 6), q(2, "C", "right", 6), q(3, "D", "right", 12)]
+    got = {t["topic"]: t["quadrant"] for t in insight.analyse(NO_PENALTY, far, {})["topics"]}
+    assert got["D"] == "slow_right" and got["A"] == "fast_right"
+
+
 @pytest.mark.parametrize("questions", [
     [],
     [q(0, "A", "unreached"), q(1, "A", "unreached")],
