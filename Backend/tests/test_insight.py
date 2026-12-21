@@ -193,8 +193,14 @@ def test_the_sample_try_out_gets_no_percentile(client, tmp_path):
     assert sit(client, "insight-three", lambda n: True, "sample_try")["percentile"] is None
 
 
-def test_earlier_attempts_inform_the_skip_calls(client):
-    sit(client, "insight-four", lambda n: True)
+def test_earlier_attempts_inform_the_skip_calls(client, monkeypatch):
+    # The same questions every sitting, and a record of two on each topic: "a topic you usually get" needs two
+    # answers on it (insight.USUALLY_AFTER). Drawn afresh each sitting, the blanks' topics were often new ones,
+    # and the test passed or failed with the draw.
+    drawn = bank.select_for
+    monkeypatch.setattr(bank, "select_for", lambda pattern, seed, **kw: drawn(pattern, "same-sitting", **kw))
+    for _ in range(insight.USUALLY_AFTER):
+        sit(client, "insight-four", lambda n: True)
     s = sit(client, "insight-four", lambda n: n == 0)
     assert "bad_skip" in {c["call"] for c in s["insight"]["skip_calls"]}
 
