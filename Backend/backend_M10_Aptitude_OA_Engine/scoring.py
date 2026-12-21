@@ -185,5 +185,7 @@ def rescore_after_key_change(attempts: list[Attempt], old_keys: dict[str, str], 
 
 
 def median_time_ms(responses: list[Response]) -> float | None:
-    times = [r.time_spent_ms for r in responses if r.time_spent_ms is not None]
+    """The time an ANSWER took. Blanks and questions never reached were counted too, so 51 s on three
+    answers read "about 5 s a question" (21 Dec live run, #93)."""
+    times = [r.time_spent_ms for r in responses if r.time_spent_ms is not None and r.chosen is not None]
     return median(times) if times else None

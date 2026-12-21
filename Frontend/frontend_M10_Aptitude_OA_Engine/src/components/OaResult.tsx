@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { Card, ErrorNote, PageHeader, Spinner, detailOf } from "@ai/core";
 
 import { useAnalysis } from "../api";
+import { unlessSame } from "../labels";
 import type { ReviewQuestion } from "../types";
 import { DataBlock } from "./DataBlock";
 import { InsightPanel } from "./InsightPanel";
@@ -36,7 +37,11 @@ export function OaResult() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-6 py-6">
-      <PageHeader eyebrow={a.pattern} title="How you did" subtitle="Your score, and every question with the right answer." />
+      <PageHeader
+        eyebrow={a.sections.length === 1 ? unlessSame(a.pattern, a.sections[0]!.name) : a.pattern}
+        title="How you did"
+        subtitle="Your score, and every question with the right answer."
+      />
 
       <div className="mt-6 space-y-6">
         {a.notice && <p className="rounded border border-line bg-surface-2 p-3 text-sm text-ink-soft">{a.notice}</p>}

@@ -10,6 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, Card, ErrorNote, Spinner, detailOf } from "@ai/core";
 
 import { m10Keys, useAbandon, useAnswer, useAttemptState, useStartSection, useSubmitSection } from "../api";
+import { unlessSame } from "../labels";
 import { formatClock, useCountdown } from "../countdown";
 import { DataBlock } from "./DataBlock";
 
@@ -62,7 +63,7 @@ export function OaRunner() {
   if (section.status === "not_started") {
     return (
       <div className="mx-auto w-full max-w-3xl px-6 py-8">
-        <Card title={section.name} eyebrow={state.data?.pattern}>
+        <Card title={section.name} eyebrow={unlessSame(state.data?.pattern, section.name)}>
           <p className="text-ink">
             {section.total} questions in {Math.round(section.duration_s / 60)} minutes. The clock starts when you press the button.
           </p>
