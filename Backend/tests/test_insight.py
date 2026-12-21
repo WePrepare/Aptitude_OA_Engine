@@ -52,6 +52,25 @@ def test_a_topic_the_student_has_done_well_before_makes_leaving_it_a_bad_skip():
     assert calls[3] == "bad_skip"
 
 
+def test_a_topic_never_answered_is_not_one_you_usually_get():
+    """21 Dec live run, #93: a first session, three right elsewhere, a blank on an unseen topic, and
+    "Left blank, on a topic you usually get"."""
+    first = [q(0, "A", "right", 20), q(1, "A", "right", 20), q(2, "A", "right", 20), q(3, "C", "blank", 5)]
+    calls = {c["index"]: c["call"] for c in insight.analyse(NO_PENALTY, first, {})["skip_calls"]}
+    assert calls.get(3) != "bad_skip"
+    known = {c["index"]: c["call"] for c in insight.analyse(NO_PENALTY, first, {"C": (4, 4)})["skip_calls"]}
+    assert known.get(3) == "bad_skip", "with a record on C it is"
+
+
+def test_the_time_a_question_takes_counts_answers_only():
+    """21 Dec live run, #93: 51 s over three answers read "about 5 s a question" with blanks counted."""
+    from backend_M10_Aptitude_OA_Engine.scoring import Response, median_time_ms
+
+    answers = [Response("a", "x", 17_000), Response("b", "y", 17_000), Response("c", "z", 17_000)]
+    blanks = [Response(f"n{i}", None, 0) for i in range(7)]
+    assert median_time_ms(answers + blanks) == 17_000
+
+
 def test_topics_are_placed_by_accuracy_and_speed():
     got = {t["topic"]: t for t in insight.analyse(NO_PENALTY, SECTION, {})["topics"]}
     assert got["A"] == {"topic": "A", "right": 2, "answered": 2, "median_ms": 25_000, "quadrant": "fast_right"}

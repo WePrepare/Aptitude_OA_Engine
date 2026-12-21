@@ -25,6 +25,16 @@ def _median(values: list[int]) -> float | None:
     return median(values) if values else None
 
 
+#: Answers on a topic before "you usually get" it can be said: two is the least that is a habit.
+USUALLY_AFTER = 2
+
+
+def _seen(questions: list[dict], prior: dict[str, tuple[int, int]], topic: str) -> int:
+    """Answers the student has given on `topic`: this section's and their record's."""
+    here = sum(1 for x in questions if x["topic"] == topic and x["outcome"] in ("right", "wrong"))
+    return here + prior.get(topic, (0, 0))[1]
+
+
 def _chance(questions: list[dict], prior: dict[str, tuple[int, int]]):
     """topic -> the chance of getting a question of it right: this section and the student's record, plus one imaginary
     answer at their overall accuracy so that a topic with little behind it is not read as certain either way."""
@@ -73,7 +83,13 @@ def analyse(spec: SectionSpec, questions: list[dict], prior: dict[str, tuple[int
             call = "good_solve"
         elif x["outcome"] == "blank" and chance(x["topic"]) < GOOD_SKIP_BELOW:
             call = "good_skip"
-        elif x["outcome"] == "blank" and chance(x["topic"]) > BAD_SKIP_ABOVE:
+        elif (
+            x["outcome"] == "blank"
+            and chance(x["topic"]) > BAD_SKIP_ABOVE
+            and _seen(counted, prior, x["topic"]) >= USUALLY_AFTER
+        ):
+            # "A topic you usually get" needs answers on that topic: with none, the chance is only the
+            # student's accuracy elsewhere, and a first session's blank was called a usual (#93).
             call = "bad_skip"
         if call:
             calls.append({"index": x["index"], "call": call})
