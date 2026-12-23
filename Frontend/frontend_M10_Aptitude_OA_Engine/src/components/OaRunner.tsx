@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { Button, Card, ErrorNote, Spinner, detailOf } from "@ai/core";
+import { Button, Card, ConfirmPopover, ErrorNote, Spinner, detailOf } from "@ai/core";
 
 import { m10Keys, useAbandon, useAnswer, useAttemptState, useStartSection, useSubmitSection } from "../api";
 import { unlessSame } from "../labels";
@@ -162,15 +162,27 @@ export function OaRunner() {
         <Button variant="secondary" disabled={busy} onClick={() => submit.mutate(0)}>
           Finish section now
         </Button>
-        <Button
-          variant="ghost"
-          disabled={busy}
-          onClick={() => {
-            if (window.confirm("Leave this section? You will still see how you did on what you answered.")) abandon.mutate();
-          }}
+        {/* One confirm pattern (24 Dec audit, A58), not the browser's window.confirm. */}
+        <ConfirmPopover
+          title="Leave this section?"
+          consequence="You'll still see how you did on what you answered."
+          confirmLabel="Leave"
+          cancelLabel="Stay"
+          align="left"
+          destructive={false}
+          onConfirm={() => abandon.mutate()}
         >
-          Leave
-        </Button>
+          {(trigger) => (
+            <button
+              {...trigger}
+              type="button"
+              disabled={busy}
+              className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-ink-soft hover:bg-surface-sunken hover:text-ink disabled:opacity-50"
+            >
+              Leave
+            </button>
+          )}
+        </ConfirmPopover>
       </div>
     </div>
   );
