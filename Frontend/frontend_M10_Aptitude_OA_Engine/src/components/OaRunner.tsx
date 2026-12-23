@@ -48,6 +48,34 @@ export function OaRunner() {
     if (section?.status === "submitted") go(`/oa/attempt/${attemptId}/result`, { replace: true });
   }, [section?.status, go, attemptId]);
 
+  // A70 (24 Dec audit): a timed section by keyboard. A-D or 1-4 choose, Enter locks it in. Re-bound each render
+  // so it sees the current question; never while the student types somewhere.
+  useEffect(() => {
+    const question = section?.status === "running" ? section.next_question : null;
+    if (!question) return undefined;
+    const letters = Object.keys(question.options);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && (target as HTMLInputElement).type !== "radio") || target.isContentEditable)) return;
+      if (document.querySelector("[role=dialog]")) return;
+      const key = event.key.toUpperCase();
+      const byLetter = letters.find((l) => l.toUpperCase() === key);
+      const byNumber = /^[1-9]$/.test(key) ? letters[Number(key) - 1] : undefined;
+      if (byLetter || byNumber) {
+        event.preventDefault();
+        setPicked((byLetter ?? byNumber)!);
+      } else if (event.key === "Enter" && picked !== null && target?.tagName !== "BUTTON") {
+        event.preventDefault();
+        if (!answer.isPending && !submit.isPending && !abandon.isPending) {
+          answer.mutate({ section: 0, item_id: question.id, chosen: picked });
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   if (state.isLoading) return <div className="p-8"><Spinner label="Loading" /></div>;
   if (state.isError || !section) {
     return (
@@ -150,6 +178,7 @@ export function OaRunner() {
               Leave blank
             </Button>
           </div>
+          <p className="mt-3 text-xs text-ink-soft">Keys: A to D (or 1 to 4) to choose, Enter to lock it in.</p>
           {error && <p role="alert" className="mt-3 text-sm text-red-700">{detailOf(error, "Something went wrong. Please try again.")}</p>}
         </Card>
       ) : (
