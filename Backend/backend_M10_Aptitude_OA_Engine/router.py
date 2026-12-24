@@ -9,6 +9,7 @@
     POST /v1/oa/attempts/{attempt_id}/sections/{i}/submit   finish a section now
     POST /v1/oa/attempts/{attempt_id}/abandon               leave; the analysis is still produced
     GET  /v1/oa/attempts/{attempt_id}/analysis              score and review, once a section has ended
+    DELETE /v1/oa/candidate/{candidate_id}                  erase every attempt this student made (Settings)
 """
 from __future__ import annotations
 
@@ -17,12 +18,12 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from ai_core.guard import require_candidate
-from ai_core.identity import Principal
+from ai_core.identity import Principal, Role
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
-from . import bank, db, runner
+from . import bank, db, rights, runner
 from .access import enforce_access
 from .patterns import PATTERNS
 from .tables import M10Attempt
@@ -129,3 +130,14 @@ def abandon(attempt_id: str, session: SessionDep, now: NowDep) -> dict:
 @router.get("/attempts/{attempt_id}/analysis")
 def analysis(attempt_id: str, session: SessionDep, now: NowDep) -> dict:
     return _call(runner.analysis, session, _attempt(session, attempt_id), now)
+
+
+# ── Erase a student (the platform's erase convention) ────────────────────────
+
+
+@router.delete("/candidate/{candidate_id}", tags=["rights"])
+def erase_candidate(candidate_id: str, session: SessionDep, principal: PrincipalDep) -> dict:
+    """Settings, "Delete everything": the student's attempts and answers go. The question bank is not theirs."""
+    if principal is None or not (principal.is_self(candidate_id) or principal.role is Role.admin):
+        raise HTTPException(status_code=403, detail="You can only erase your own data.")
+    return {"erased": candidate_id, "removed": rights.erase(session, candidate_id)}
