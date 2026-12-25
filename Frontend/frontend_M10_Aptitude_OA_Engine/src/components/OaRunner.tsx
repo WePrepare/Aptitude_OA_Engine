@@ -10,7 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button, Card, ConfirmPopover, ErrorNote, Spinner, detailOf } from "@ai/core";
 
 import { m10Keys, useAbandon, useAnswer, useAttemptState, useStartSection, useSubmitSection } from "../api";
-import { unlessSame } from "../labels";
+import { keysHint, unlessSame } from "../labels";
 import { formatClock, useCountdown } from "../countdown";
 import { DataBlock } from "./DataBlock";
 
@@ -178,7 +178,7 @@ export function OaRunner() {
               Leave blank
             </Button>
           </div>
-          <p className="mt-3 text-xs text-ink-soft">Keys: A to D (or 1 to 4) to choose, Enter to lock it in.</p>
+          <p className="mt-3 text-xs text-ink-soft">Keys: {keysHint(Object.keys(q.options))} to choose, Enter to lock it in.</p>
           {error && <p role="alert" className="mt-3 text-sm text-red-700">{detailOf(error, "Something went wrong. Please try again.")}</p>}
         </Card>
       ) : (
