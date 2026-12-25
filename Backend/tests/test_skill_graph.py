@@ -181,3 +181,44 @@ def test_the_concepts_exist_in_m04s_ontology():
     text = onto.read_text(encoding="utf-8")
     for concept in skill_graph.AREA_CONCEPT.values():
         assert f"id: {concept}" in text
+
+
+def test_no_consent_is_said_as_that_and_not_as_an_outage(client, clock, monkeypatch):
+    monkeypatch.setattr(skill_graph, "_request", FakeM04(consent=False))
+    note = sg(client, run(client, clock))["note"]
+    assert "agree in Settings" in note and "could not be reached" not in note
+
+
+def test_an_outage_is_said_as_an_outage(client, clock):
+    assert "could not be reached" in sg(client, run(client, clock))["note"]
+
+
+def test_an_earlier_result_that_never_got_through_is_sent_with_the_next_one(client, clock, monkeypatch):
+    m04, cid = FakeM04(), str(uuid.uuid4())
+    m04.up = False
+    monkeypatch.setattr(skill_graph, "_request", m04)
+    first = run(client, clock, cid=cid, right_count=4)
+    assert sg(client, first, cid)["status"] == "pending"
+    m04.up = True
+    second = run(client, clock, cid=cid, right_count=9)
+    assert sg(client, second, cid)["written"] is True
+    sent = [body["observations"][0] for _, _, body in m04.observations()]
+    assert [(o["session_id"], o["outcome"]) for o in sent] == [(second, 0.9), (first, 0.4)]
+    sg(client, second, cid)
+    assert len(m04.observations()) == 2, "and only once"
+
+
+def test_another_students_waiting_result_is_left_alone(client, clock, monkeypatch):
+    m04, other, cid = FakeM04(), str(uuid.uuid4()), str(uuid.uuid4())
+    m04.up = False
+    monkeypatch.setattr(skill_graph, "_request", m04)
+    sg(client, run(client, clock, cid=other), other)
+    m04.up = True
+    sg(client, run(client, clock, cid=cid), cid)
+    assert {body["observations"][0]["candidate_id"] for _, _, body in m04.observations()} == {cid}
+
+
+def test_the_servers_name_for_m04s_address_is_read(monkeypatch):
+    monkeypatch.delenv("M04_URL", raising=False)
+    monkeypatch.setenv("M04_BASE_URL", "http://memory.internal:9000/")
+    assert skill_graph.m04_base_url() == "http://memory.internal:9000"

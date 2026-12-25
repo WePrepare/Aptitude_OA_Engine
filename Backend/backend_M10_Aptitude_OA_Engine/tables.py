@@ -51,7 +51,8 @@ class M10Response(SQLModel, table=True):
 
 class M10SkillWrite(SQLModel, table=True):
     """Where a section's Skill Graph write stands (FR-10.18). A new table rather than a column on `m10_section`, so
-    an existing database needs no migration. `pending` is retried when the analysis is next opened."""
+    an existing database needs no migration. `pending` is retried when that analysis is opened
+    again, and when a later one of the same student's gets through."""
 
     __tablename__ = "m10_skill_write"
 

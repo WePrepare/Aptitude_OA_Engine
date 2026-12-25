@@ -269,6 +269,14 @@ def test_leaving_midway_still_produces_the_analysis(client, data, clock):
     assert s["score"]["correct"] == 1 and s["submitted_by"] == "abandoned" and len(s["questions"]) == 10
 
 
+def test_leaving_a_finished_test_does_not_turn_it_into_one_that_was_left(client, data, clock):
+    aid = begin(client)
+    start(client, aid)
+    client.post(f"/v1/oa/attempts/{aid}/sections/0/submit", headers=student(RIYA))
+    after = client.post(f"/v1/oa/attempts/{aid}/abandon", headers=student(RIYA)).json()
+    assert after["status"] == "done" and after["sections"][0]["submitted_by"] == "student"
+
+
 def test_a_finished_section_cannot_be_started_again(client, data, clock):
     aid = begin(client)
     start(client, aid)
