@@ -7,3 +7,8 @@ export function unlessSame(label: string | null | undefined, title: string): str
   const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   return words(label) === words(title) ? undefined : label;
 }
+
+/** The keys that choose an option, from the options this question has: most verbal questions go up to E. */
+export function keysHint(letters: string[]): string {
+  return `A to ${letters[letters.length - 1]} (or 1 to ${letters.length})`;
+}

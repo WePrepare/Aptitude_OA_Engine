@@ -232,3 +232,12 @@ def test_the_question_file_is_read_once_until_it_changes(tmp_path, monkeypatch):
     os.utime(file, ns=(1, 1))
     assert bank.items_for(["v.1"], data=tmp_path)["v.1"]["key"] == "B", "a corrected key counts at once"
     assert bank.keys_version(tmp_path) != before
+
+
+def test_a_blind_guess_is_worth_what_the_options_make_it(client, monkeypatch):
+    """Most verbal questions have five options; the page said a guess was worth 0.25 there (25 Dec)."""
+    from pathlib import Path
+    monkeypatch.setattr(config, "DATA", Path(__file__).resolve().parents[2] / "data" / "verbal")
+    guessing = {p: sit(client, f"insight-guess-{p}", lambda n: True, p)["insight"]["guessing"]
+                for p in ("verbal_practice", "quant_practice")}
+    assert guessing["verbal_practice"]["blind_ev"] == 0.2 and guessing["quant_practice"]["blind_ev"] == 0.25

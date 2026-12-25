@@ -296,13 +296,19 @@ class Marked:
     reasons: list[str]                                # why it may not go to the skill profile
 
 
+def _usual_options(shown: dict[str, dict]) -> int:
+    """How many options a question here usually has: most verbal ones have five, so a blind guess is one in five."""
+    counts = [len(it["options"]) for it in shown.values()]
+    return round(sum(counts) / len(counts)) if counts else 4
+
+
 def _marked(db: Session, attempt: M10Attempt, sec: M10Section) -> Marked:
     spec = _pattern(attempt).sections[sec.idx]
     shown = bank.shown_for(sec.item_ids)
     keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}   # only servable keys decide marks
     responses = _responses(db, attempt, sec)
     scored = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct, spec.marks_wrong,
-                            spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
+                            spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source, _usual_options(shown))
     score = sc.score_section(scored, responses, keys, bank.banned_among(sec.item_ids))
     has_draft = any(shown.get(i, {}).get("draft") for i in sec.item_ids)
     has_sample = any(shown.get(i, {}).get("sample") for i in sec.item_ids)
