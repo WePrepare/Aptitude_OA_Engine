@@ -211,3 +211,24 @@ def test_enough_other_students_make_it_a_cohort_percentile(client, monkeypatch):
     sit(client, "cohort-b", lambda n: n < 4, "di_practice")
     got = sit(client, "cohort-c", lambda n: True, "di_practice")["percentile"]
     assert got["basis"] == "cohort" and got["value"] >= 80      # other tests' students are in the cohort too
+
+
+def test_the_question_file_is_read_once_until_it_changes(tmp_path, monkeypatch):
+    """The results page asks for the bank for every student it compares with: from disk, that was most of a second."""
+    import json
+    import os
+
+    from backend_M10_Aptitude_OA_Engine import bank
+
+    item = {"id": "v.1", "stem": "s", "options": {"A": "x", "B": "y"}, "topic": "Error spotting",
+            "key": {"label": "A", "basis": "reviewer", "confidence": "high", "status": "verified", "note": ""}}
+    file, reads, real = tmp_path / "items.json", [], bank.json.loads
+    file.write_text(json.dumps([item]), encoding="utf-8")
+    monkeypatch.setattr(bank.json, "loads", lambda text: reads.append(1) or real(text))
+    assert [bank.items_for(["v.1"], data=tmp_path)["v.1"]["key"] for _ in range(20)] == ["A"] * 20
+    assert len(reads) == 1
+    before = bank.keys_version(tmp_path)
+    file.write_text(json.dumps([item | {"key": item["key"] | {"label": "B"}}]), encoding="utf-8")
+    os.utime(file, ns=(1, 1))
+    assert bank.items_for(["v.1"], data=tmp_path)["v.1"]["key"] == "B", "a corrected key counts at once"
+    assert bank.keys_version(tmp_path) != before

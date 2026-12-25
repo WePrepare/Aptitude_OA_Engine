@@ -19,11 +19,28 @@ from .patterns import Pattern
 _made = lru_cache(maxsize=20_000)(core.make)
 
 
+@lru_cache(maxsize=16)
+def _parsed(path: Path, _changed: int, _size: int) -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _read(path: Path) -> list[dict]:
+    """The file as it is now. It is parsed again only when it has changed: one page of results asks for the bank
+    hundreds of times once there are other students to compare with. Nothing here changes an item it was given."""
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        now = path.stat()
+        return _parsed(path, now.st_mtime_ns, now.st_size)
     except FileNotFoundError:
         return []
+
+
+def keys_version(data: Path | None = None) -> tuple[int, int]:
+    """Changes when the bank's file does, so anything worked out from its keys knows to work it out again."""
+    try:
+        now = ((data or config.DATA) / "items.json").stat()
+        return now.st_mtime_ns, now.st_size
+    except FileNotFoundError:
+        return 0, 0
 
 
 def quarantined(data: Path | None = None) -> frozenset[str]:

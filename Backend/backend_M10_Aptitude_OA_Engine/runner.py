@@ -9,6 +9,8 @@ Rules that live here, not in the screens:
 """
 from __future__ import annotations
 
+import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -18,14 +20,16 @@ from . import bank, config, insight, skill_graph
 from . import scoring as sc
 from . import timing as tm
 from .patterns import PATTERNS, Pattern
-from .tables import M10Attempt, M10Response, M10Section
+from .tables import M10Attempt, M10Response, M10Section, M10SkillWrite
 
 DRAFT_NOTICE = ("Some answers in this section come from answer keys that a person has not reviewed yet. If you think "
-                "one is wrong, trust your own reasoning and tell us. Results from this section are not added to your "
-                "skill profile.")
+                "one is wrong, trust your own reasoning. Results from this section are not added to your skill "
+                "profile.")
 HISTORY_ATTEMPTS = 20
 COHORT_WINDOW = timedelta(days=90)
 COHORT_CAP = 500
+#: How many earlier results that never reached the skill profile are tried again after one gets through.
+WAITING_AT_ONCE = 5
 SAMPLE_NOTICE = ("Some of these are sample questions for trying out the practice. They are not from the real question "
                  "bank and have not been reviewed, so they say nothing about how you will do in a real test.")
 
@@ -202,9 +206,12 @@ def submit_section(db: Session, attempt: M10Attempt, idx: int, now: datetime, by
 
 
 def abandon(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
-    """Leaving still produces the analysis: a student who quits at question 8 still learns why (plan 2.2)."""
-    for sec in sections_of(db, attempt):
-        _finalize(db, attempt, sec, now)
+    """Leaving still produces the analysis: a student who quits at question 8 still learns why (plan 2.2). Leaving a
+    test that has already ended changes nothing: it was finished, not left."""
+    secs = [_finalize(db, attempt, sec, now) for sec in sections_of(db, attempt)]
+    if attempt.status != "open":
+        return state(db, attempt, now)
+    for sec in secs:
         if sec.status == "running":
             sec.status, sec.submitted_by, sec.submitted_at = "submitted", "abandoned", now
             db.add(sec)
@@ -244,6 +251,21 @@ def _history(db: Session, attempt: M10Attempt) -> dict[str, tuple[int, int]]:
     return out
 
 
+#: (section, what was pulled from it, the bank's version) -> its percentage. An ended section's answers never change,
+#: so only a pulled question or a corrected key can move it.
+_PERCENT: dict[tuple[uuid.UUID, frozenset[str], tuple[int, int]], float | None] = {}
+_PERCENT_MAX = 50_000
+
+
+def _percent(db: Session, attempt: M10Attempt, sec: M10Section) -> float | None:
+    key = (sec.id, bank.banned_among(sec.item_ids), bank.keys_version())
+    if key not in _PERCENT:
+        if len(_PERCENT) >= _PERCENT_MAX:
+            _PERCENT.clear()
+        _PERCENT[key] = _marked(db, attempt, sec).score.percent
+    return _PERCENT[key]
+
+
 def _cohort(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> list[float]:
     """Other students' percentages on this section: each one's latest ended attempt in the last 90 days. Empty until
     there are enough of them to compare with, so nothing is scored for a comparison that cannot be shown."""
@@ -257,34 +279,73 @@ def _cohort(db: Session, attempt: M10Attempt, idx: int, now: datetime) -> list[f
         latest.setdefault(a.candidate_id, a)
     if len(latest) < insight.COHORT_MIN:
         return []
-    out = []
-    for a in list(latest.values())[:COHORT_CAP]:
-        sec = _section(db, a, idx)
-        if not sec.item_ids:
-            continue
-        keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}
-        spec = _pattern(a).sections[idx]
-        scored = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct, spec.marks_wrong)
-        score = sc.score_section(scored, _responses(db, a, sec), keys, bank.banned_among(sec.item_ids))
-        if score.percent is not None:
-            out.append(score.percent)
-    return out
+    kept = {a.id: a for a in list(latest.values())[:COHORT_CAP]}
+    secs = db.exec(select(M10Section).where(col(M10Section.attempt_id).in_(list(kept)), M10Section.idx == idx)).all()
+    percents = (_percent(db, kept[sec.attempt_id], sec) for sec in secs if sec.item_ids)
+    return [p for p in percents if p is not None]
 
 
-def _skill_graph(db: Session, attempt: M10Attempt, sec: M10Section, pattern: Pattern, score: sc.SectionScore,
-                 responses: list[sc.Response], reasons: list[str]) -> dict[str, Any]:
-    """FR-10.18: write an eligible section to the Skill Graph, or say why it was not written."""
+@dataclass(frozen=True)
+class Marked:
+    """One ended section, marked: what was served is what is scored, so a shortened section is marked out of that."""
+    spec: sc.SectionSpec
+    responses: list[sc.Response]
+    score: sc.SectionScore
+    has_draft: bool
+    has_sample: bool
+    reasons: list[str]                                # why it may not go to the skill profile
+
+
+def _marked(db: Session, attempt: M10Attempt, sec: M10Section) -> Marked:
+    spec = _pattern(attempt).sections[sec.idx]
+    shown = bank.shown_for(sec.item_ids)
+    keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}   # only servable keys decide marks
+    responses = _responses(db, attempt, sec)
+    scored = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct, spec.marks_wrong,
+                            spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
+    score = sc.score_section(scored, responses, keys, bank.banned_among(sec.item_ids))
+    has_draft = any(shown.get(i, {}).get("draft") for i in sec.item_ids)
+    has_sample = any(shown.get(i, {}).get("sample") for i in sec.item_ids)
+    reasons = list(sc.skill_graph_eligibility(score, responses).reasons) + (
+        ["some answer keys have not been reviewed yet"] if has_draft else []) + (
+        ["sample questions"] if has_sample else [])
+    return Marked(scored, responses, score, has_draft, has_sample, reasons)
+
+
+def _deliver(db: Session, attempt: M10Attempt, sec: M10Section, marked: Marked) -> skill_graph.Outcome:
+    pattern, score, reasons = _pattern(attempt), marked.score, marked.reasons
     counted = score.correct + score.wrong + score.skipped
-    out = skill_graph.deliver(
+    return skill_graph.deliver(
         db, candidate_id=attempt.candidate_id, attempt_id=attempt.id, section_id=sec.id, area=pattern.area,
         section_name=pattern.sections[sec.idx].name, correct=score.correct, wrong=score.wrong, blank=score.skipped,
-        median_ms=sc.median_time_ms(responses), observed_at=sec.submitted_at or attempt.created_at,
+        median_ms=sc.median_time_ms(marked.responses), observed_at=sec.submitted_at or attempt.created_at,
         blockers=reasons if counted else reasons + ["nothing was marked"])
+
+
+def _skill_graph(db: Session, attempt: M10Attempt, sec: M10Section, marked: Marked) -> dict[str, Any]:
+    """FR-10.18: write an eligible section to the Skill Graph, or say why it was not written."""
+    out = _deliver(db, attempt, sec, marked)
     note = {"written": "This section was added to your skill profile.",
             "pending": "Your skill profile could not be reached; this section will be added when it can.",
             "ineligible": "This section was not added to your skill profile: " + out.detail + "."}[out.status]
+    if out.detail == skill_graph.NO_CONSENT:                    # reached, and it said no: do not blame the connection
+        note = ("This section is not in your skill profile, because you have not agreed to your practice being "
+                "remembered. You can agree in Settings, then open this page again.")
     return {"written": out.written, "status": out.status, "eligible": out.status != "ineligible",
-            "reasons": reasons, "detail": out.detail, "note": note}
+            "reasons": marked.reasons, "detail": out.detail, "note": note}
+
+
+def _send_waiting(db: Session, attempt: M10Attempt) -> None:
+    """This student's earlier results that never reached the skill profile. Tried when one has just got through, and
+    stopped at the first that does not, so an outage costs one wait and not five."""
+    waiting = db.exec(select(M10Section, M10Attempt).join(M10SkillWrite, col(M10SkillWrite.section_id) == M10Section.id)
+                      .join(M10Attempt, col(M10Attempt.id) == M10Section.attempt_id)
+                      .where(M10Attempt.candidate_id == attempt.candidate_id, M10Attempt.id != attempt.id,
+                             M10SkillWrite.status == "pending")
+                      .order_by(col(M10Attempt.created_at)).limit(WAITING_AT_ONCE)).all()
+    for sec, earlier in waiting:
+        if _deliver(db, earlier, sec, _marked(db, earlier, sec)).status == "pending":
+            return
 
 
 def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
@@ -299,18 +360,9 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
             continue
         spec = pattern.sections[sec.idx]
         shown, banned = bank.shown_for(sec.item_ids), bank.banned_among(sec.item_ids)
-        keys = {i: it["key"] for i, it in bank.items_for(sec.item_ids).items()}   # only servable keys decide marks
         given = {r.item_id: r for r in responses_of(db, attempt, sec.idx)}
-        responses = _responses(db, attempt, sec)
-        # What was served is what is scored: a section shortened to fewer questions is marked out of those.
-        scored_spec = sc.SectionSpec(spec.name, len(sec.item_ids), spec.duration_s, spec.marks_correct,
-                                     spec.marks_wrong, spec.marks_skipped, spec.cutoff_pct, spec.cutoff_source)
-        score = sc.score_section(scored_spec, responses, keys, banned)
-        elig = sc.skill_graph_eligibility(score, responses)
-        has_draft = any(shown.get(i, {}).get("draft") for i in sec.item_ids)
-        has_sample = any(shown.get(i, {}).get("sample") for i in sec.item_ids)
-        reasons = list(elig.reasons) + (["some answer keys have not been reviewed yet"] if has_draft else []) + (
-            ["sample questions"] if has_sample else [])
+        marked = _marked(db, attempt, sec)
+        score = marked.score
         qs = []
         for n, i in enumerate(sec.item_ids):
             it, r = shown.get(i), given.get(i)
@@ -332,19 +384,21 @@ def analysis(db: Session, attempt: M10Attempt, now: datetime) -> dict[str, Any]:
                               "blank" if x["chosen"] is None else "right" if x["correct"] else "wrong")}
                  for x in qs]
         standing = None
-        if score.percent is not None and not has_sample:
+        if score.percent is not None and not marked.has_sample:
             standing = insight.percentile(score.percent, _cohort(db, attempt, sec.idx, now))
         out_sections.append({
-            "insight": insight.analyse(scored_spec, facts, prior), "percentile": standing,
+            "insight": insight.analyse(marked.spec, facts, prior), "percentile": standing,
             "section": sec.idx, "name": spec.name, "submitted_by": sec.submitted_by,
             "shortened_from": sec.shortened_from,
             "score": {"marks": score.marks, "max_marks": score.max_marks, "correct": score.correct,
                       "wrong": score.wrong, "skipped": score.skipped, "percent": score.percent,
                       "recorded": score.recorded, "not_recorded_reason": score.not_recorded_reason,
                       "notes": list(score.notes), "cleared_cutoff": score.cleared_cutoff},
-            "median_time_ms": sc.median_time_ms(responses), "questions": qs,
-            "skill_graph": _skill_graph(db, attempt, sec, pattern, score, responses, reasons),
+            "median_time_ms": sc.median_time_ms(marked.responses), "questions": qs,
+            "skill_graph": _skill_graph(db, attempt, sec, marked),
         })
+    if any(s["skill_graph"]["written"] for s in out_sections):
+        _send_waiting(db, attempt)
     return {"attempt_id": str(attempt.id), "pattern": pattern.name, "status": attempt.status,
             "sections": out_sections, "uses_sample_items": sample_used,
             "has_unreviewed": draft_used,

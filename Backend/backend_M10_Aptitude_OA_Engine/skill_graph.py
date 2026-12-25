@@ -12,9 +12,10 @@ ontology yet, so it is never written and says why.
 
 M04 is optional (`required: false`), and a section must score and show its
 analysis whether or not M04 is up. A write that cannot complete is recorded as
-``pending`` in ``m10_skill_write`` and retried the next time the analysis is
-opened. M04's observation ids are content hashes, so a retry after a half-
-finished send is a no-op there, not a second helping of the same evidence.
+``pending`` in ``m10_skill_write`` and retried the next time that analysis is
+opened, or when a later section of the same student is written. M04's
+observation ids are content hashes, so a retry after a half-finished send is a
+no-op there, not a second helping of the same evidence.
 
 Stdlib ``urllib``, like M05's client: no new dependency.
 """
@@ -45,11 +46,12 @@ AREA_CONCEPT = {
 }
 WEIGHT = 0.5
 TIMEOUT_S = 2.0
+NO_CONSENT = "no practice consent recorded in the skill profile yet"
 PURPOSE = "practice"
 
 
 def m04_base_url() -> str:
-    override = os.environ.get("M04_URL")
+    override = os.environ.get("M04_URL") or os.environ.get("M04_BASE_URL")
     if override:
         return override.rstrip("/")
     try:
@@ -134,7 +136,7 @@ def deliver(db: Session, *, candidate_id: str, attempt_id: uuid.UUID, section_id
         consents = _request("GET", f"{base}/v1/candidates/{student}/consent?purpose={PURPOSE}", student)
         active = [c for c in consents if c.get("active")]
         if not active:
-            out = Outcome("pending", "no practice consent recorded in the skill profile yet")
+            out = Outcome("pending", NO_CONSENT)
             _remember(db, section_id, out)
             return out
         content = _summary(section_name, correct, wrong, blank, counted, median_ms)
