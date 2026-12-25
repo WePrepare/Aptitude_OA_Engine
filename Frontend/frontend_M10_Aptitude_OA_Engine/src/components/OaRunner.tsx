@@ -188,10 +188,29 @@ export function OaRunner() {
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button variant="secondary" disabled={busy} onClick={() => submit.mutate(0)}>
-          Finish section now
-        </Button>
-        {/* One confirm pattern (24 Dec audit, A58), not the browser's window.confirm. */}
+        {/* One confirm pattern (24 Dec audit, A58), not the browser's window.confirm. With questions left, finishing
+            asks first: one press used to end the test with the rest blank (25 Dec live run). */}
+        {q ? (
+          <ConfirmPopover
+            title="Finish the section now?"
+            consequence="The questions you haven't answered count as blank, and you can't come back to them."
+            confirmLabel="Finish"
+            cancelLabel="Keep going"
+            align="left"
+            destructive={false}
+            onConfirm={() => submit.mutate(0)}
+          >
+            {(trigger) => (
+              <Button {...trigger} variant="secondary" disabled={busy}>
+                Finish section now
+              </Button>
+            )}
+          </ConfirmPopover>
+        ) : (
+          <Button variant="secondary" disabled={busy} onClick={() => submit.mutate(0)}>
+            Finish section now
+          </Button>
+        )}
         <ConfirmPopover
           title="Leave this section?"
           consequence="You'll still see how you did on what you answered."
