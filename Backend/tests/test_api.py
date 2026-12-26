@@ -292,6 +292,15 @@ def test_recent_attempts_are_listed_for_the_student(client, data, clock):
     assert client.get("/v1/oa/candidates/history-hana/attempts", headers=student(ASHA)).status_code == 403
 
 
+def test_every_attempt_can_be_counted(client, data, clock):
+    for _ in range(12):
+        begin(client, "keen-kiran")
+    url, who = "/v1/oa/candidates/keen-kiran/attempts", student("keen-kiran")
+    assert len(client.get(url, headers=who).json()) == 10, "the page's list, as before"
+    assert len(client.get(f"{url}?limit=500", headers=who).json()) == 12
+    assert client.get(f"{url}?limit=0", headers=who).status_code == 422
+
+
 # ---- the bank: verified only, samples labelled, quarantine ----------------------------------------------------------------
 def real_item(i, key="B"):
     return {"id": f"real.{i}", "topic": "Sentence correction", "stem": f"Real question {i}?",

@@ -19,7 +19,7 @@ from typing import Annotated, Any
 
 from ai_core.guard import require_candidate
 from ai_core.identity import Principal, Role
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
@@ -88,8 +88,9 @@ def patterns() -> list[dict]:
 
 
 @router.get("/candidates/{candidate_id}/attempts")
-def recent(candidate_id: str, session: SessionDep) -> list[dict]:
-    return runner.attempts_of(session, candidate_id)
+def recent(candidate_id: str, session: SessionDep, limit: Annotated[int, Query(ge=1, le=500)] = 10) -> list[dict]:
+    """Newest first. The page shows ten; the count of what a student has practised asks for all."""
+    return runner.attempts_of(session, candidate_id, limit)
 
 
 @router.post("/attempts", status_code=201)
